@@ -1,12 +1,14 @@
 // Integration points used by app.js.
 import { validateLead, submitLead, flushQueue } from './leads.js';
+import { shareUrl, qrSVG } from './view.js';
+import { startIdleReset } from './kiosk.js';
 
 export const hooks = {
   validate: validateLead,
   submit: submitLead,
-  shareUrl: () => `${location.origin}/view.html`,
-  qr: () => '',
-  idle: () => () => {},
+  shareUrl: (design) => shareUrl(design),
+  qr: (text) => qrSVG(text),
+  idle: (flow, mode) => (mode === 'booth' ? startIdleReset(flow, 60000) : () => {}),
   flush: () => {
     flushQueue();
     window.addEventListener('online', () => flushQueue());

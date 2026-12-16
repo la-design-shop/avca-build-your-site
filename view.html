@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your club site | The Design Shop by LeagueApps</title>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/templates.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  html, body { height: auto; background: #090909; }
+  .vw-site { padding-bottom: 96px; }
+  .vw-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #090909; border-top: 1px solid rgba(255,255,255,.14); }
+  .vw-bar img { width: 110px; height: auto; }
+  .vw-bar p { flex: 1; margin: 0; font: 700 14px var(--la-font-heading); color: rgba(255,255,255,.75); }
+  .vw-bar .btn { min-height: 52px; font-size: 16px; display: inline-grid; place-items: center; text-decoration: none; padding: 0 18px; }
+  .vw-empty { min-height: 100svh; display: grid; align-content: center; gap: 18px; padding: 32px; background: var(--la-gradient-dark); }
+  .vw-empty h1 { font: 700 34px/1.1 var(--la-font-heading); margin: 0; }
+  .vw-empty p { color: rgba(255,255,255,.7); font-size: 18px; margin: 0; }
+  .vw-empty .btn { justify-self: start; display: inline-grid; place-items: center; text-decoration: none; }
+  @media (max-width: 560px) { .vw-bar img { display: none; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<script type="module">
+  import { renderView } from '/src/view.js';
+  import { animateIn } from '/src/motion.js';
+  const root = document.getElementById('view');
+  const draw = () => { root.innerHTML = renderView(location.hash); animateIn(root); };
+  draw();
+  window.addEventListener('hashchange', draw);
+</script>
+</body>
+</html>

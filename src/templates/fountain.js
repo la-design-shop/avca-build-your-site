@@ -14,7 +14,7 @@ export function fountain(design) {
   <div class="fc-copy">
     ${c.est ? `<p class="fc-est" data-anim="rise">${c.est}</p>` : ''}
     <h1 data-anim="rise"><b>${c.name}</b><span>${kind}</span></h1>
-    <p data-anim="rise">Welcome to ${c.name} &nbsp;•&nbsp; Find your new ${c.sportLabel.toLowerCase()} home</p>
+    <p data-anim="rise">Welcome to ${c.name}. Find your new ${c.sportLabel.toLowerCase()} home.</p>
     <div class="fc-btns" data-anim="rise"><a class="ol">Registrations ${ICON.plus}</a><a class="so">Why Join Us ${ICON.plus}</a></div>
   </div>
 </section>
