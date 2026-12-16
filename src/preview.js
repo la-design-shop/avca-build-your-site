@@ -1,0 +1,72 @@
+import { renderHome } from './templates/index.js';
+import { startAmbient } from './motion.js';
+
+const WIDTH = { desktop: 1440, phone: 390 };
+const FOCUS = {
+  hero: { sel: '[data-zone="hero"] h1', fill: 0.62 },
+  nav: { sel: '[data-zone="nav"] .crest-wrap', fill: 0.34 },
+  programs: { sel: '[data-zone="programs"]', fill: 0.96 },
+};
+
+function boxIn(el, root) {
+  let x = 0; let y = 0; let n = el;
+  while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+/** A scaled live render of a homepage inside `host`, with a zooming camera. */
+export function mountPreview(host) {
+  host.classList.add('pv');
+  host.innerHTML = '<div class="pv-vp"><div class="pv-canvas static"></div></div>';
+  const vp = host.querySelector('.pv-vp');
+  const canvas = host.querySelector('.pv-canvas');
+  let device = 'desktop';
+  let zone = 'page';
+  let lastKey = '';
+
+  function camera() {
+    const cw = WIDTH[device];
+    const vw = vp.clientWidth; const vh = vp.clientHeight;
+    if (!vw) return;
+    const base = vw / cw;
+    let s = base; let tx = 0; let ty = 0;
+    const f = FOCUS[zone];
+    const target = f && canvas.querySelector(f.sel);
+    if (target) {
+      const b = boxIn(target, canvas);
+      s = Math.min(Math.max(Math.min((vw * f.fill) / b.w, (vh * f.fill) / b.h), base), base * 3.2);
+      tx = vw / 2 - (b.x + b.w / 2) * s;
+      ty = vh / 2 - (b.y + b.h / 2) * s;
+      const ch = canvas.scrollHeight;
+      tx = Math.min(0, Math.max(vw - cw * s, tx));
+      ty = Math.min(0, Math.max(vh - ch * s, ty));
+    }
+    canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+  }
+
+  const ro = new ResizeObserver(camera);
+  ro.observe(vp);
+
+  return {
+    el: host,
+    canvas,
+    render(design, opts = {}) {
+      if (opts.device) device = opts.device;
+      if (opts.zone) zone = opts.zone;
+      host.dataset.device = device;
+      canvas.style.width = `${WIDTH[device]}px`;
+      const html = renderHome(design);
+      const key = `${device}|${html}`;
+      if (key !== lastKey) {
+        const styleChanged = !lastKey.includes(`tpl-${design.style}`);
+        canvas.innerHTML = html;
+        startAmbient(canvas);
+        if (styleChanged && lastKey) { host.classList.remove('swap'); void host.offsetWidth; host.classList.add('swap'); }
+        lastKey = key;
+      }
+      requestAnimationFrame(camera);
+    },
+    focus(z) { zone = z; camera(); },
+    get device() { return device; },
+  };
+}

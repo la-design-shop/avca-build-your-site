@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Build Your Club Site | The Design Shop by LeagueApps</title>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/templates.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div id="app" class="app" data-step="attract">
+  <aside class="rail">
+    <header class="rail-top">
+      <img class="la-logo" src="/assets/brand/logo-white.svg" alt="LeagueApps" width="160" height="38">
+      <span class="ds-tag">The Design Shop</span>
+    </header>
+    <div class="rail-body" id="panel"></div>
+    <footer class="rail-nav" id="nav">
+      <button type="button" class="btn ghost" id="back">Back</button>
+      <button type="button" class="btn go" id="next">Next</button>
+    </footer>
+  </aside>
+  <main class="stage" id="stage">
+    <div class="stage-bar">
+      <div class="browser-dots"><i></i><i></i><i></i></div>
+      <div class="url" id="url">yourclub.com</div>
+      <div class="device" role="group" aria-label="Preview device">
+        <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-device="phone" aria-pressed="false">Phone</button>
+      </div>
+    </div>
+    <div class="stage-frame"><div id="preview"></div></div>
+  </main>
+  <section class="attract" id="attract" aria-label="Start">
+    <div class="attract-copy">
+      <img class="la-logo" src="/assets/brand/logo-white.svg" alt="LeagueApps" width="200" height="48">
+      <p class="eyebrow">The Design Shop</p>
+      <h1>Build your club's website in 60 seconds.</h1>
+      <p class="lede">Pick a real Design Shop site, add your name and colors, and take it home on your phone.</p>
+      <button type="button" class="btn go xl" id="start">Start building</button>
+      <div class="attract-qr" id="attract-qr" hidden></div>
+    </div>
+    <div class="attract-stage"><div id="attract-preview"></div><p class="attract-cap" id="attract-cap"></p></div>
+  </section>
+  <section class="reveal" id="reveal" aria-label="Your site" hidden>
+    <div class="reveal-bar">
+      <img class="la-logo" src="/assets/brand/logo-white.svg" alt="LeagueApps" width="130" height="31">
+      <p id="reveal-title"></p>
+      <button type="button" class="btn ghost" id="edit">Change something</button>
+      <button type="button" class="btn go" id="send">Send it to my phone</button>
+    </div>
+    <div class="reveal-scroll" id="reveal-scroll"><div class="reveal-size"><div class="reveal-canvas" id="reveal-canvas"></div></div></div>
+  </section>
+  <section class="sheet" id="sheet" hidden></section>
+</div>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>

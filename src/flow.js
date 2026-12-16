@@ -1,0 +1,46 @@
+import { DEFAULT_DESIGN, normalizeDesign } from './state.js';
+
+export const STEPS = ['attract', 'style', 'name', 'colors', 'crest', 'sport', 'reveal', 'lead', 'done'];
+
+/** Which part of the preview each step zooms to (Nike By You "camera"). */
+export const CAMERA = {
+  attract: { zone: 'page' },
+  style: { zone: 'page' },
+  name: { zone: 'hero' },
+  colors: { zone: 'page' },
+  crest: { zone: 'nav' },
+  sport: { zone: 'programs' },
+  reveal: { zone: 'page' },
+  lead: { zone: 'page' },
+  done: { zone: 'page' },
+};
+
+const EMPTY_LEAD = { name: '', email: '', club: '', platform: '', wantsDemo: true, website: '' };
+
+export function createFlow(onChange = () => {}) {
+  let i = 0;
+  let design = { ...DEFAULT_DESIGN };
+  let lead = { ...EMPTY_LEAD };
+  const emit = () => onChange(api);
+  const canLeave = () => STEPS[i] !== 'name' || design.name.trim().length > 0;
+
+  const api = {
+    get step() { return STEPS[i]; },
+    get index() { return i; },
+    get design() { return design; },
+    get lead() { return lead; },
+    next() { if (i < STEPS.length - 1 && canLeave()) { i += 1; emit(); } },
+    back() { if (i > 0) { i -= 1; emit(); } },
+    go(step) { const k = STEPS.indexOf(step); if (k >= 0) { i = k; emit(); } },
+    set(patch) { design = normalizeDesign({ ...design, ...patch }); emit(); },
+    setLead(patch) { lead = { ...lead, ...patch }; },
+    reset() { i = 0; design = { ...DEFAULT_DESIGN }; lead = { ...EMPTY_LEAD }; emit(); },
+  };
+  return api;
+}
+
+export function getMode(search = '', width = 1920) {
+  const m = new URLSearchParams(search).get('mode');
+  if (m === 'booth' || m === 'phone') return m;
+  return width < 700 ? 'phone' : 'booth';
+}

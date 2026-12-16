@@ -27,6 +27,9 @@ const SHAPES = [
   (c1, c2) => `<path d="M60 6l46 26v56L60 114 14 88V32z" fill="${c1}" stroke="${c2}" stroke-width="6" stroke-linejoin="round"/>`,
 ];
 
+/** Standalone sport glyph for pickers. */
+export const sportIcon = (sport) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[sport] || GLYPHS.volleyball}</svg>`;
+
 export function crestSVG(design, variant = 0) {
   const c1 = design.primary || '#0B3D91';
   const c2 = design.secondary || '#F5B700';
