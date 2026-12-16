@@ -1,5 +1,5 @@
 export const STYLES = ['nevada', 'bolts', 'fountain', 'tph', 'tnba'];
-export const SPORTS = ['volleyball', 'basketball', 'soccer', 'baseball', 'lacrosse', 'football'];
+export const SPORTS = ['volleyball', 'basketball', 'soccer', 'baseball', 'lacrosse'];
 
 export const DEFAULT_DESIGN = Object.freeze({
   style: 'nevada',

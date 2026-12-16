@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/templates.css">
+<style>body{margin:0;background:#888} #out{width:var(--w,1440px)}</style></head>
+<body class="no-motion"><div id="out"></div>
+<script type="module">
+import { renderHome } from '/src/templates/index.js';
+const q = new URLSearchParams(location.search);
+document.getElementById('out').style.setProperty('--w', (q.get('w')||1440)+'px');
+document.getElementById('out').innerHTML = renderHome({ style:q.get('s')||'nevada', name:q.get('n')||'Lone Star VBC', est:q.get('e')??'Est. 2009', sport:q.get('sp')||'volleyball', primary:'#'+(q.get('c1')||'0B2545'), secondary:'#'+(q.get('c2')||'F2B705'), crest:Number(q.get('cr')||0) });
+</script></body></html>

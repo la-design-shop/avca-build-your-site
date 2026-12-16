@@ -2,6 +2,21 @@
   "name": "avca-build-your-site",
   "private": true,
   "type": "module",
-  "scripts": { "test": "vitest run" },
-  "devDependencies": { "vitest": "^2.1.8", "jsdom": "^25.0.1" }
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/exo-2": "^5.3.1",
+    "@fontsource-variable/oswald": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/assistant": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/lexend-deca": "^5.3.1",
+    "jsdom": "^25.0.1",
+    "vitest": "^2.1.8"
+  }
 }
