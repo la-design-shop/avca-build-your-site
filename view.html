@@ -24,13 +24,6 @@
 </head>
 <body>
 <div id="view"></div>
-<script type="module">
-  import { renderView } from '/src/view.js';
-  import { animateIn } from '/src/motion.js';
-  const root = document.getElementById('view');
-  const draw = () => { root.innerHTML = renderView(location.hash); animateIn(root); };
-  draw();
-  window.addEventListener('hashchange', draw);
-</script>
+<script type="module" src="/src/view-main.js"></script>
 </body>
 </html>

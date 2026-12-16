@@ -1,6 +1,7 @@
 import { esc } from '../escape.js';
 import { cssVars } from '../color.js';
 import { crestSVG } from '../crest.js';
+import { ASSET_BASE } from '../config.js';
 
 export const SPORT_INFO = {
   volleyball: { label: 'Volleyball', photos: ['vb-spike', 'vb-block', 'vb-serve', 'vb-bench'], programs: ['Club Teams', 'Beach', 'Clinics', 'Summer Camps'] },
@@ -10,7 +11,7 @@ export const SPORT_INFO = {
   lacrosse: { label: 'Lacrosse', photos: ['lax-action', 'lax-action', 'lax-action', 'lax-action'], programs: ['Club Teams', 'Box League', 'Clinics', 'Summer Camps'] },
 };
 
-export const photo = (name) => `/assets/photos/${name}.jpg`;
+export const photo = (name) => `${ASSET_BASE}/photos/${name}.webp`;
 
 /** Everything a template needs, pre-escaped. */
 export function ctx(design) {

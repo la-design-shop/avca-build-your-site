@@ -1,4 +1,4 @@
-import qrcode from '../vendor/qrcode.mjs';
+import qrcode from 'qrcode-generator';
 import { encodeDesign, decodeDesign } from './share.js';
 import { renderHome } from './templates/index.js';
 import { esc } from './escape.js';

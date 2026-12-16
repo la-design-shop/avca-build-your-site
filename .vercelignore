@@ -1,9 +1,0 @@
-node_modules
-tests
-docs
-dev
-supabase
-.superpowers
-package.json
-package-lock.json
-vitest.config.js

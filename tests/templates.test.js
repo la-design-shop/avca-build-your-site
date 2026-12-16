@@ -31,7 +31,7 @@ describe('templates', () => {
     });
   }
   it('uses the sport photo set', () => {
-    expect(renderHome({ ...base, sport: 'soccer' })).toContain('/assets/photos/sc-');
-    expect(renderHome({ ...base, sport: 'volleyball' })).toContain('/assets/photos/vb-');
+    expect(renderHome({ ...base, sport: 'soccer' })).toContain('/photos/sc-');
+    expect(renderHome({ ...base, sport: 'volleyball' })).toContain('/photos/vb-');
   });
 });
