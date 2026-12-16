@@ -152,7 +152,9 @@ function hideReveal() { stopReveal(); $('#reveal').hidden = true; }
 
 /* ---------------- lead + done ---------------- */
 function showLead() {
-  const d = flow.design; const l = flow.lead;
+  const d = flow.design;
+  if (!flow.lead.clientId) flow.setLead({ clientId: (crypto.randomUUID && crypto.randomUUID()) || '' });
+  const l = flow.lead;
   const sheet = $('#sheet');
   sheet.hidden = false;
   sheet.innerHTML = `<div class="sheet-card"><form id="lead-form" novalidate>
