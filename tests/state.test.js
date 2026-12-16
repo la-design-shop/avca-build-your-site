@@ -1,0 +1,23 @@
+import { describe, it, expect } from 'vitest';
+import { DEFAULT_DESIGN, STYLES, SPORTS, normalizeDesign } from '../src/state.js';
+
+describe('normalizeDesign', () => {
+  it('falls back to defaults for unknown style and bad colors', () => {
+    const d = normalizeDesign({ style: 'x', primary: 'red' });
+    expect(d.style).toBe(DEFAULT_DESIGN.style);
+    expect(d.primary).toBe(DEFAULT_DESIGN.primary);
+  });
+  it('trims name to 48 and est to 24 characters', () => {
+    const d = normalizeDesign({ name: 'A'.repeat(60), est: 'B'.repeat(30) });
+    expect(d.name).toHaveLength(48);
+    expect(d.est).toHaveLength(24);
+  });
+  it('keeps valid values', () => {
+    const d = normalizeDesign({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
+    expect(d).toMatchObject({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
+  });
+  it('exposes five styles and the sports list', () => {
+    expect(STYLES).toEqual(['nevada', 'bolts', 'fountain', 'tph', 'tnba']);
+    expect(SPORTS).toContain('volleyball');
+  });
+});
