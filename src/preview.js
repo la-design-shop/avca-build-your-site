@@ -44,6 +44,7 @@ export function mountPreview(host) {
     canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
   }
 
+  let stopAmbient = () => {};
   const ro = new ResizeObserver(camera);
   ro.observe(vp);
 
@@ -59,8 +60,9 @@ export function mountPreview(host) {
       const key = `${device}|${html}`;
       if (key !== lastKey) {
         const styleChanged = !lastKey.includes(`tpl-${design.style}`);
+        stopAmbient();
         canvas.innerHTML = html;
-        startAmbient(canvas);
+        stopAmbient = startAmbient(canvas);
         if (styleChanged && lastKey) { host.classList.remove('swap'); void host.offsetWidth; host.classList.add('swap'); }
         lastKey = key;
       }

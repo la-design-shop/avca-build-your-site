@@ -28,8 +28,20 @@ describe('templates', () => {
       it('has picker metadata', () => {
         expect(TEMPLATE_META[style].label).toBeTruthy();
       });
+      it('is a full homepage: at least eight sections and a footer with the club name', () => {
+        expect((html.match(/<section\b/g) || []).length).toBeGreaterThanOrEqual(8);
+        expect(html).toMatch(/<footer\b[\s\S]*Lone Star VBC[\s\S]*<\/footer>/);
+      });
+      it('uses the house motion set beyond rise', () => {
+        expect(html).toMatch(/data-anim="(fade|left|right|zoom|draw|carousel|slideshow)"/);
+      });
     });
   }
+  it('names styles generically, never after a live client', () => {
+    expect(STYLES.map((s) => TEMPLATE_META[s].label)).toEqual(['Showcase', 'Elite', 'Classic', 'Academy', 'Editorial']);
+    const all = STYLES.map((s) => renderHome({ ...base, style: s })).join(' ');
+    expect(all).not.toMatch(/Nevada|Bolts|Fountain City|TPH|TNBA|Basketball Academy/);
+  });
   it('uses the sport photo set', () => {
     expect(renderHome({ ...base, sport: 'soccer' })).toContain('/photos/sc-');
     expect(renderHome({ ...base, sport: 'volleyball' })).toContain('/photos/vb-');

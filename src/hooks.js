@@ -8,7 +8,7 @@ export const hooks = {
   submit: submitLead,
   shareUrl: (design) => shareUrl(design),
   qr: (text) => qrSVG(text),
-  idle: (flow, mode) => (mode === 'booth' ? startIdleReset(flow, 60000) : () => {}),
+  idle: (flow, mode) => (mode === 'booth' ? startIdleReset(flow, 60000, document, { reveal: 180000 }) : () => {}),
   flush: () => {
     flushQueue();
     window.addEventListener('online', () => flushQueue());

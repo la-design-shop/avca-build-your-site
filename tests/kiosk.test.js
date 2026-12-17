@@ -26,6 +26,13 @@ describe('idle reset', () => {
     vi.advanceTimersByTime(120000);
     expect(f.reset).not.toHaveBeenCalled();
   });
+  it('gives the reveal a longer window so a full page can play', () => {
+    const f = fakeFlow('reveal'); startIdleReset(f, 60000, document, { reveal: 180000 });
+    vi.advanceTimersByTime(120000);
+    expect(f.reset).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(61000);
+    expect(f.reset).toHaveBeenCalledTimes(1);
+  });
   it('stop() cancels the timer', () => {
     const f = fakeFlow(); const stop = startIdleReset(f, 60000, document);
     stop(); vi.advanceTimersByTime(120000);

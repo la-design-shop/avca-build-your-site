@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; }
 .pv[data-device="phone"] .pv-vp { border-radius: 38px; border: 10px solid #1f1f1f; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .pv.swap .pv-canvas { animation: swapIn .5s ease; }
 @keyframes swapIn { from { opacity: .2; filter: blur(0); } }
-.static [data-anim="rise"], .static [data-anim="slide"] { opacity: 1; transform: none; transition: none; }
+.static :is([data-anim="rise"], [data-anim="slide"], [data-anim="fade"], [data-anim="left"], [data-anim="right"], [data-anim="zoom"], [data-anim="draw"]) { opacity: 1; transform: none; transition: none; }
 
 /* ---------- Attract ---------- */
 .attract { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-columns: minmax(460px, 38%) 1fr; background: var(--la-gradient-dark); cursor: pointer; }
