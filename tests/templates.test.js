@@ -77,3 +77,24 @@ describe('elite style follows the Oakwood layout', () => {
     expect(html).not.toMatch(/·|•/);
   });
 });
+
+describe('Classic hero headline', () => {
+  const h1 = (name) => {
+    const box = document.createElement('div');
+    box.innerHTML = renderHome({ ...base, style: 'fountain', name });
+    const el = box.querySelector('.fc-hero h1');
+    return [el.querySelector('b').textContent, (el.querySelector('span') || { textContent: '' }).textContent];
+  };
+  it('splits a name that already says what it is', () => {
+    expect(h1('Riverview Volleyball Club')).toEqual(['Riverview', 'Volleyball Club']);
+    expect(h1('Summit Volleyball Academy')).toEqual(['Summit', 'Volleyball Academy']);
+    expect(h1('Coastal Volleyball')).toEqual(['Coastal', 'Volleyball']);
+  });
+  it('adds the missing part for short names', () => {
+    expect(h1('Cedar Ridge VBC')).toEqual(['Cedar Ridge VBC', 'Volleyball']);
+    expect(h1('Harbor City Elite')).toEqual(['Harbor City Elite', 'Volleyball Club']);
+  });
+  it('never says volleyball twice', () => {
+    expect(h1('Volleyball Club of Austin')).toEqual(['Volleyball Club of Austin', '']);
+  });
+});

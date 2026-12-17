@@ -172,6 +172,44 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .done-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .status { display: inline-block; font-weight: 700; color: var(--la-lime); margin-bottom: 14px; }
 
+/* ---------- Interaction states ---------- */
+::selection { background: var(--la-lime); color: #0a0a0a; }
+input { caret-color: var(--la-lime); }
+.rail-body, .reveal-scroll, .sheet-card { scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+.pal, .crest-btn, .chip, .ctabs button, .device button, .style-card, .logo-link { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.pal { transition: transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s; }
+.crest-btn, .chip { transition: transform .16s cubic-bezier(.2,.7,.2,1), border-color .2s, background-color .2s; }
+.ctabs button, .device button { transition: background-color .2s, color .2s; }
+@media (hover: hover) {
+  .pal:hover { transform: translateY(-2px); }
+  .crest-btn:hover, .chip:hover { border-color: rgba(255,255,255,.34); }
+  .ctabs button:not([aria-selected="true"]):hover, .device button:not([aria-pressed="true"]):hover { color: #fff; }
+  .btn.go:not([disabled]):hover { filter: brightness(1.08); }
+  .btn.ghost:hover { border-color: rgba(255,255,255,.4); }
+  .logo-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+.pal:active, .crest-btn:active, .chip:active, .style-card:active { transform: scale(.96); }
+.pal[aria-pressed="true"] { transform: scale(1.04); }
+.pal[aria-pressed="true"]::after { content: ''; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.crest-btn[aria-pressed="true"] svg, .crest-btn[aria-pressed="true"] img { animation: pickPop .32s cubic-bezier(.2,.7,.2,1); }
+@keyframes pickPop { 40% { transform: scale(1.08); } }
+.btn[disabled] { opacity: .42; filter: grayscale(.6); box-shadow: none; }
+
+/* lead form fits one booth screen, privacy line included */
+.app:not(.mode-phone) .sheet-card { padding: 34px 48px 26px; }
+.app:not(.mode-phone) .sheet-card .field { margin-bottom: 14px; }
+.app:not(.mode-phone) .sheet-card .toggle { margin: 4px 0 18px; }
+
+/* ---------- Booth legibility (read from a few feet back) ---------- */
+.app:not(.mode-phone) .field span { font-size: 16px; }
+.app:not(.mode-phone) .field small { font-size: 15px; }
+.app:not(.mode-phone) .step-no span { font-size: 17px; }
+.app:not(.mode-phone) .style-card small { font-size: 16px; }
+.app:not(.mode-phone) .crest-btn > span { font-size: 14px; }
+.app:not(.mode-phone) .ctabs button { font-size: 16px; padding: 12px 8px; }
+.app:not(.mode-phone) .swatch label { font-size: 14px; }
+.app:not(.mode-phone) .device button { font-size: 15px; }
+
 /* ---------- Phone mode ---------- */
 .app.mode-phone { position: static; display: flex; flex-direction: column; min-height: 100%; overflow: visible; }
 .mode-phone .stage { order: -1; }
@@ -196,7 +234,9 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .mode-phone .attract-copy h1 { font-size: 40px; } .mode-phone .lede { font-size: 18px; }
 .mode-phone .attract .btn.xl { min-height: 64px; font-size: 20px; width: 100%; }
 .mode-phone .attract-stage { padding: 10px 18px 24px; min-height: 360px; }
-.mode-phone .attract-cap { right: 22px; bottom: 30px; font-size: 13px; }
+.mode-phone .attract-stage { display: flex; flex-direction: column; gap: 12px; }
+.mode-phone #attract-preview { flex: 1; min-height: 0; }
+.mode-phone .attract-cap { position: static; text-align: center; font-size: 13px; }
 .mode-phone .reveal { position: fixed; }
 .mode-phone .reveal-bar { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
 .mode-phone .reveal-bar .la-logo { display: none; }

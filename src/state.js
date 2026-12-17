@@ -9,8 +9,8 @@ export const DEFAULT_DESIGN = Object.freeze({
   name: '',
   est: '',
   sport: 'volleyball',
-  primary: '#0B3D91',
-  secondary: '#F5B700',
+  primary: '#003594',
+  secondary: '#FFB81C',
   crest: 0,
   logo: '',
 });

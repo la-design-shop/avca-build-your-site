@@ -1,10 +1,23 @@
 import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor } from './common.js';
 
+/**
+ * Bold line + light line for the hero. A name that ends in its own descriptor is split there
+ * ("Riverview" / "Volleyball Club"); otherwise the light line fills in what the name leaves out,
+ * and never repeats "volleyball". `name` is already escaped.
+ */
+export function heroLines(name) {
+  const m = /^(.+?)\s+((?:volleyball\s+)?(?:club|academy|association)|volleyball)$/i.exec(name);
+  if (m) return [m[1], m[2]];
+  if (/volleyball/i.test(name)) return [name, ''];
+  if (/\b(club|academy|vbc|vc|association)\b/i.test(name)) return [name, 'Volleyball'];
+  return [name, 'Volleyball Club'];
+}
+
 /** Classic: traditional club site with a centered crest, notched video band and a full sponsor + news footer run. */
 export function fountain(design) {
   const c = ctx(design);
   const s = c.sport;
-  const kind = /\b(club|academy|vbc|fc|sc|association)\b/i.test(design.name || '') ? c.sportLabel : `${c.sportLabel} Club`;
+  const [lead, kind] = heroLines(c.name);
   const ages = ['Ages 12U-18U', 'Ages 8U-11U', 'Ages 6U-10U', 'All ages'];
   const card = (title, sub, i) => `<article class="fc-card" data-anim="rise"><div class="hz fc-ph"><div class="ph" style="${c.bg(i)}"></div></div><div class="fc-cap"><small>${sub}</small><h3>${title}</h3></div></article>`;
   const news = s.news.concat([`Meet our new ${c.sportLower} director`, 'Spring schedule is posted']).map((t, i) => `
@@ -18,7 +31,7 @@ export function fountain(design) {
   ${slideshow(c, [1, 6, 4])}
   <div class="fc-copy">
     ${c.est ? `<p class="fc-est" data-anim="fade">${c.est}</p>` : ''}
-    <h1 data-anim="rise"><b>${c.name}</b><span>${kind}</span></h1>
+    <h1 data-anim="rise"><b>${lead}</b>${kind ? `<span>${kind}</span>` : ''}</h1>
     <p data-anim="rise">Welcome to ${c.name} &nbsp;•&nbsp; Find your new ${c.sportLower} home</p>
     <div class="fc-btns" data-anim="rise"><a class="fc-btn c1">Registrations <i>${ICON.plus}</i></a><a class="fc-btn c2">Why ${c.first} <i>${ICON.plus}</i></a></div>
   </div>

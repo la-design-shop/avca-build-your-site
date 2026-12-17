@@ -198,7 +198,7 @@ function showReveal() {
   let raf = 0; let alive = true;
   const halt = () => { alive = false; cancelAnimationFrame(raf); };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((ev) => scroller.addEventListener(ev, halt, { once: true, passive: true }));
-  const startAt = performance.now() + 1600;
+  const startAt = performance.now() + 2800;
   let prev = 0;
   const step = (t) => {
     if (!alive) return;
@@ -359,8 +359,15 @@ function showGuide(i = 0) {
   $('#g-close').addEventListener('click', hideGuide);
   $('#g-back').addEventListener('click', () => (i === 0 ? hideGuide() : showGuide(i - 1)));
   $('#g-next').addEventListener('click', () => { if (i < GUIDE.length - 1) showGuide(i + 1); else { hideGuide(); flow.next(); } });
+  $('#g-next').focus({ preventScroll: true });
 }
-function hideGuide() { const box = $('#guide'); box.hidden = true; box.innerHTML = ''; }
+function hideGuide() {
+  const box = $('#guide');
+  if (box.hidden) return;
+  box.hidden = true; box.innerHTML = '';
+  if (flow.step === 'reveal') $('#guide-btn').focus({ preventScroll: true });
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#guide').hidden) hideGuide(); });
 
 function showDone() {
   const d = flow.design;

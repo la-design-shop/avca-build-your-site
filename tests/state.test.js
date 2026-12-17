@@ -28,3 +28,10 @@ describe('normalizeDesign', () => {
     expect(SPORTS).toEqual(['volleyball']);
   });
 });
+
+describe('starting colors', () => {
+  it('match a palette so the colors step opens with one picked', async () => {
+    const { PALETTES } = await import('../src/color.js');
+    expect(PALETTES.some((p) => p.primary === DEFAULT_DESIGN.primary && p.secondary === DEFAULT_DESIGN.secondary)).toBe(true);
+  });
+});

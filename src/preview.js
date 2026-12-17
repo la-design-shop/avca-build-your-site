@@ -5,7 +5,7 @@ import { showToast } from './toast.js';
 const WIDTH = { desktop: 1440, phone: 390 };
 const FOCUS = {
   hero: { sel: '[data-zone="hero"] h1', fill: 0.62 },
-  nav: { sel: '[data-zone="nav"] .crest-wrap', fill: 0.34 },
+  nav: { sel: '[data-zone="nav"] .crest-wrap', fill: 0.22, max: 2 },
   programs: { sel: '[data-zone="programs"]', fill: 0.96 },
 };
 
@@ -52,7 +52,7 @@ export function mountPreview(host, { scroll = false } = {}) {
     const target = f && canvas.querySelector(f.sel);
     if (target) {
       const b = boxIn(target, canvas);
-      s = Math.min(Math.max(Math.min((vw * f.fill) / b.w, (vh * f.fill) / b.h), base), base * 3.2);
+      s = Math.min(Math.max(Math.min((vw * f.fill) / b.w, (vh * f.fill) / b.h), base), base * (f.max || 3.2));
       tx = vw / 2 - (b.x + b.w / 2) * s;
       ty = vh / 2 - (b.y + b.h / 2) * s;
       const ch = canvas.scrollHeight;
