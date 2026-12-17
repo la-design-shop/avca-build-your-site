@@ -11,6 +11,7 @@ import { STYLES } from './state.js';
 import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
 import { armFullscreen } from './fullscreen.js';
+import { startErrorReporting } from './errors.js';
 import { paletteSwatch, styleCard } from './swatch.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -37,6 +38,8 @@ let attractTimer = 0;
 const preview = mountPreview($('#preview'), { scroll: true });
 const attractPreview = mountPreview($('#attract-preview'));
 const flow = createFlow(update);
+// Live-event visibility: uncaught errors and iPhone tab crashes are logged to Supabase (client_errors).
+startErrorReporting({ mode, getStep: () => flow.step });
 
 const slug = (n) => (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourclub';
 
@@ -174,6 +177,7 @@ function showReveal() {
   const d = flow.design;
   const box = $('#reveal');
   box.hidden = false;
+  preview.clear();
   $('#reveal-title').textContent = `This is ${d.name}'s new site.`;
   const scroller = $('#reveal-scroll');
   const canvas = $('#reveal-canvas');
@@ -211,7 +215,7 @@ function showReveal() {
   stopReveal = () => { halt(); stopAnim(); unwire(); window.removeEventListener('resize', fit); };
 }
 
-function hideReveal() { stopReveal(); $('#reveal').hidden = true; }
+function hideReveal() { stopReveal(); $('#reveal').hidden = true; $('#reveal-canvas').innerHTML = ''; }
 
 /* ---------------- lead + done ---------------- */
 const QUESTIONS = {
@@ -396,7 +400,7 @@ function update() {
   const changed = step !== lastStep;
 
   if (step === 'attract') { if (changed) { hideReveal(); hideSheet(); startAttract(); } }
-  else if (changed) clearInterval(attractTimer);
+  else if (changed && lastStep === 'attract') { clearInterval(attractTimer); attractPreview.clear(); }
 
   if (BUILD.includes(step)) {
     if (changed) { hideReveal(); hideSheet(); renderPanel(step); } else syncPanel(step);

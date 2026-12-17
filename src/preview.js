@@ -3,6 +3,7 @@ import { startAmbient, armEntrances, wireInteractions } from './motion.js';
 import { showToast } from './toast.js';
 
 const WIDTH = { desktop: 1440, phone: 390 };
+const REBUILD_GAP = 300;
 const FOCUS = {
   hero: { sel: '[data-zone="hero"] h1', fill: 0.62 },
   nav: { sel: '[data-zone="nav"] .crest-wrap', fill: 0.22, max: 2 },
@@ -94,6 +95,9 @@ export function mountPreview(host, { scroll = false } = {}) {
   let stopAmbient = () => {};
   let stopEntrances = () => {};
   let fresh = false;
+  let pending = null;
+  let pendingTimer = 0;
+  let lastBuild = 0;
   // the example behaves like a real site: dots and arrows work, links show a friendly note
   if (scroll) wireInteractions(canvas, (msg) => showToast(host, msg));
   const ro = new ResizeObserver(camera);
@@ -108,6 +112,28 @@ export function mountPreview(host, { scroll = false } = {}) {
       if (opts.zone) zone = opts.zone;
       host.dataset.device = device;
       canvas.style.width = `${WIDTH[device]}px`;
+      // Rapid updates (typing a name) are grouped: rebuild at most every REBUILD_GAP ms, then once more with
+      // the final value. Each rebuild replaces a full homepage, which is the memory pressure on phones.
+      pending = design;
+      const wait = REBUILD_GAP - (Date.now() - lastBuild);
+      clearTimeout(pendingTimer);
+      if (lastKey && wait > 0) { pendingTimer = setTimeout(() => build(pending), wait); return; }
+      build(design);
+    },
+    /** Drop the rendered page (and its timers) to free memory; the next render builds it again. */
+    clear() {
+      clearTimeout(pendingTimer);
+      stopAmbient(); stopEntrances();
+      stopAmbient = () => {}; stopEntrances = () => {};
+      canvas.innerHTML = '';
+      lastKey = '';
+    },
+    focus(z) { zone = z; camera(); },
+    get device() { return device; },
+  };
+
+  function build(design) {
+      lastBuild = Date.now();
       const html = renderHome(design);
       const key = `${device}|${html}`;
       if (key !== lastKey) {
@@ -124,8 +150,5 @@ export function mountPreview(host, { scroll = false } = {}) {
         // arm after the camera has placed the page, so what is on screen shows without a flash
         if (fresh && scroll) { fresh = false; stopEntrances = armEntrances(canvas, vp); }
       });
-    },
-    focus(z) { zone = z; camera(); },
-    get device() { return device; },
-  };
+  }
 }

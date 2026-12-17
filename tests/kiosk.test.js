@@ -39,3 +39,47 @@ describe('idle reset', () => {
     expect(f.reset).not.toHaveBeenCalled();
   });
 });
+
+import { startKioskHealth } from '../src/kiosk.js';
+describe('kiosk health', () => {
+  const setup = (step = 'colors') => {
+    const flow = { step, reset: vi.fn() };
+    const reload = vi.fn();
+    const stop = startKioskHealth(flow, { target: window, reload, maxAgeMs: 60 * 60000, quietMs: 60000 });
+    return { flow, reload, stop };
+  };
+  it('sends the kiosk back to the start screen after an uncaught error', () => {
+    const { flow, stop } = setup('colors');
+    window.dispatchEvent(new ErrorEvent('error', { message: 'boom' }));
+    expect(flow.reset).toHaveBeenCalledTimes(1);
+    stop();
+  });
+  it('reloads the page if errors keep coming', () => {
+    const { reload, stop } = setup('colors');
+    for (let i = 0; i < 4; i++) window.dispatchEvent(new ErrorEvent('error', { message: 'boom' }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    stop();
+  });
+  it('refreshes itself after an hour, but only while idle on the start screen', () => {
+    const { flow, reload, stop } = setup('attract');
+    vi.advanceTimersByTime(59 * 60000);
+    expect(reload).not.toHaveBeenCalled();
+    flow.step = 'name';
+    vi.advanceTimersByTime(5 * 60000);
+    expect(reload).not.toHaveBeenCalled();
+    flow.step = 'attract';
+    vi.advanceTimersByTime(2 * 60000);
+    expect(reload).toHaveBeenCalledTimes(1);
+    stop();
+  });
+  it('waits for a quiet minute before refreshing', () => {
+    const { reload, stop } = setup('attract');
+    vi.advanceTimersByTime(60 * 60000 - 1000);
+    window.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(30000);
+    expect(reload).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60000);
+    expect(reload).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});

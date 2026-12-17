@@ -1,6 +1,9 @@
 import { renderView } from './view.js';
 import { animateIn, wireInteractions } from './motion.js';
 import { showToast } from './toast.js';
+import { startErrorReporting } from './errors.js';
+
+startErrorReporting({ mode: 'phone', getStep: () => 'take-home' });
 
 const root = document.getElementById('view');
 let unwire = () => {};

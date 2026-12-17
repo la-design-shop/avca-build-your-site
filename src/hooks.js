@@ -5,7 +5,7 @@ import { connectSheet } from './sheet-transport.js';
 // Hosted test build: leads go to the Google Sheet through the viewer's connector.
 if (typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function') connectSheet(window.claude);
 import { shareUrl, qrSVG } from './view.js';
-import { startIdleReset } from './kiosk.js';
+import { startIdleReset, startKioskHealth } from './kiosk.js';
 
 export const hooks = {
   validate: validateLead,
@@ -13,7 +13,12 @@ export const hooks = {
   submitDetails,
   shareUrl: (design) => shareUrl(design),
   qr: (text) => qrSVG(text),
-  idle: (flow, mode) => (mode === 'booth' ? startIdleReset(flow, 60000, document, { reveal: 180000 }) : () => {}),
+  idle: (flow, mode) => {
+    if (mode !== 'booth') return () => {};
+    const stopIdle = startIdleReset(flow, 60000, document, { reveal: 180000 });
+    const stopHealth = startKioskHealth(flow);
+    return () => { stopIdle(); stopHealth(); };
+  },
   flush: () => {
     flushQueue();
     window.addEventListener('online', () => flushQueue());
