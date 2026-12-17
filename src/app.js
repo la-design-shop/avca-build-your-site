@@ -11,7 +11,7 @@ import { STYLES } from './state.js';
 import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
 import { armFullscreen } from './fullscreen.js';
-import { paletteSwatch } from './swatch.js';
+import { paletteSwatch, styleCard } from './swatch.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -99,7 +99,7 @@ function renderPanel(step) {
   let html = '';
   if (step === 'style') {
     html = stepHeader(step, 'Pick your starting site', 'Five real sites the Design Shop built for clubs like yours.')
-      + `<div class="styles">${STYLES.map((s) => `<button type="button" class="style-card" data-style="${s}" aria-pressed="${d.style === s}"><div class="thumb"></div><div><b>${TEMPLATE_META[s].label}</b><small>${TEMPLATE_META[s].blurb}</small></div></button>`).join('')}</div>`;
+      + `<div class="styles">${STYLES.map((s) => styleCard(s, d, TEMPLATE_META[s])).join('')}</div>`;
   } else if (step === 'name') {
     html = stepHeader(step, 'Put your name on it', 'Watch it land on your homepage as you type.')
       + `<label class="field"><span>Club name</span><input id="f-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="48" placeholder="Lone Star Volleyball Club" value="${esc(d.name)}"></label>`
@@ -114,13 +114,6 @@ function renderPanel(step) {
       + `<div id="crest-body">${crestBody(d)}</div><input type="file" id="f-logo" accept="${LOGO_TYPES.join(',')}" hidden>`;
   }
   panel.innerHTML = `<div class="panel">${html}</div>`;
-  if (step === 'style') {
-    panel.querySelectorAll('.style-card').forEach((card) => {
-      const pv = mountPreview(card.querySelector('.thumb'));
-      card._pv = pv;
-      pv.render({ ...flow.design, style: card.dataset.style }, { device: 'desktop', zone: 'page' });
-    });
-  }
   const nameInput = $('#f-name');
   if (nameInput && mode === 'booth') setTimeout(() => nameInput.focus(), 60);
 }
@@ -157,7 +150,8 @@ function startAttract() {
   };
   show();
   clearInterval(attractTimer);
-  attractTimer = setInterval(show, 4500);
+  // Phones show one sample: rebuilding a full homepage every few seconds costs memory iPhone Safari doesn't have.
+  if (mode === 'booth') attractTimer = setInterval(show, 4500);
   const qr = mode === 'booth' ? hooks.qr(new URL('./#phone', location.href).href) : '';
   const box = $('#attract-qr');
   box.hidden = !qr;

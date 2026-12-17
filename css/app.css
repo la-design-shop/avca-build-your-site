@@ -48,7 +48,7 @@ button { font: inherit; color: inherit; -webkit-appearance: none; appearance: no
 .style-card:hover { transform: translateX(4px); }
 .style-card[aria-pressed="true"] { border-color: var(--la-lime); background: #142010; }
 .style-card .thumb { height: 92px; border-radius: 8px; overflow: hidden; position: relative; background: #222; }
-.style-card .thumb .pv-vp { height: 92px; }
+.style-card .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .style-card b { display: block; font-family: var(--la-font-heading); font-size: 19px; }
 .style-card small { color: var(--muted); font-size: 14px; line-height: 1.3; }
 
@@ -251,7 +251,7 @@ input { caret-color: var(--la-lime); }
 .mode-phone .panel h2 { font-size: 28px; } .mode-phone .panel .sub { font-size: 16px; margin-bottom: 18px; }
 .mode-phone .rail-nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: #090909; border-top: 1px solid var(--line); }
 .mode-phone .style-card { grid-template-columns: 110px 1fr; }
-.mode-phone .style-card .thumb, .mode-phone .style-card .thumb .pv-vp { height: 72px; }
+.mode-phone .style-card .thumb { height: 72px; }
 .mode-phone .palettes { grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .mode-phone .attract { position: fixed; grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; }
 .mode-phone .attract-copy { padding: 34px 22px 10px; gap: 14px; }
