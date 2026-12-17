@@ -10,6 +10,7 @@ import { esc } from './escape.js';
 import { STYLES } from './state.js';
 import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
+import { armFullscreen } from './fullscreen.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -469,5 +470,6 @@ document.addEventListener('paste', (e) => {
 $('#panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); flow.next(); } });
 
 hooks.idle(flow, mode);
+armFullscreen(document, mode);
 hooks.flush();
 update();

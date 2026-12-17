@@ -173,6 +173,7 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .status { display: inline-block; font-weight: 700; color: var(--la-lime); margin-bottom: 14px; }
 
 /* ---------- Interaction states ---------- */
+body.hide-cursor, body.hide-cursor * { cursor: none !important; }
 ::selection { background: var(--la-lime); color: #0a0a0a; }
 input { caret-color: var(--la-lime); }
 .rail-body, .reveal-scroll, .sheet-card { scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
