@@ -18,7 +18,7 @@ button { font: inherit; color: inherit; }
 .la-logo { display: block; height: auto; }
 
 .app { position: fixed; inset: 0; display: grid; grid-template-columns: var(--rail) 1fr; background: var(--la-gradient-dark); overflow: hidden; }
-.app::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(/assets/brand/stripes-dark.svg) no-repeat; background-size: auto 102%; background-position: 82% 50%; }
+.app::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(../assets/brand/stripes-dark.svg) no-repeat; background-size: auto 102%; background-position: 82% 50%; }
 
 /* ---------- Rail ---------- */
 .rail { position: relative; z-index: 2; display: flex; flex-direction: column; padding: 34px 40px 30px; border-right: 1px solid var(--line); min-height: 0; }
@@ -132,7 +132,7 @@ body > .site-toast { position: fixed; bottom: 88px; }
 
 /* ---------- Attract ---------- */
 .attract { position: absolute; inset: 0; z-index: 5; display: grid; grid-template-columns: minmax(460px, 38%) 1fr; background: var(--la-gradient-dark); cursor: pointer; }
-.attract::before { content: ''; position: absolute; inset: 0; background: url(/assets/brand/stripes-dark.svg) no-repeat; background-size: auto 102%; background-position: 20% 50%; pointer-events: none; }
+.attract::before { content: ''; position: absolute; inset: 0; background: url(../assets/brand/stripes-dark.svg) no-repeat; background-size: auto 102%; background-position: 20% 50%; pointer-events: none; }
 .attract-copy { position: relative; padding: 70px 60px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
 .attract-copy .la-logo { width: 190px; margin-bottom: 30px; }
 .eyebrow { margin: 0; font-family: var(--la-font-heading); font-weight: 700; color: var(--la-lime); font-size: 18px; }
@@ -140,8 +140,8 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .lede { margin: 0; font-size: 22px; color: var(--muted); max-width: 520px; line-height: 1.35; }
 .attract .btn.xl { align-self: flex-start; margin-top: 10px; animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 50% { box-shadow: 0 10px 50px rgba(110,202,63,.55); } }
-.attract-qr { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
-.attract-qr .qr { width: 128px; height: 128px; background: #fff; border-radius: 12px; padding: 8px; }
+.attract-qr { display: flex; align-items: center; gap: 22px; margin: 14px 0 6px; }
+.attract-qr .qr { width: 220px; height: 220px; background: #fff; border-radius: 16px; padding: 12px; box-shadow: 0 0 0 4px var(--la-lime); }
 .attract-qr p { margin: 0; font-family: var(--la-font-heading); font-weight: 700; font-size: 18px; max-width: 200px; }
 .attract-stage { position: relative; padding: 60px 60px 80px 0; }
 #attract-preview { height: 100%; border-radius: 18px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); border: 1px solid #2c2c2c; }
@@ -214,3 +214,37 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .mode-phone .crest-btn { padding: 10px 6px; border-radius: 12px; }
 .mode-phone .crest-btn > span { font-size: 11px; }
 .mode-phone .ctabs button { font-size: 13px; padding: 9px 4px; }
+
+/* ---------- start-screen note, phone step tag ---------- */
+.attract-note { margin: -8px 0 0; color: var(--muted); font-size: 16px; }
+.step-tag { margin: 0 0 10px; color: var(--la-lime); font-family: var(--la-font-heading); font-weight: 700; font-size: 15px; }
+.mode-phone #guide-btn { display: none; }
+
+/* ---------- guided walkthrough (booth) ---------- */
+.guide { position: absolute; inset: 0; z-index: 8; overflow: auto; background: var(--la-gradient-dark); animation: sheetIn .35s cubic-bezier(.2,.7,.2,1); }
+.guide::before { content: ''; position: absolute; inset: 0; background: url(../assets/brand/stripes-dark.svg) no-repeat; background-size: auto 102%; background-position: 96% 50%; opacity: .7; pointer-events: none; }
+.g-card { position: relative; max-width: 1320px; min-height: 100%; margin: 0 auto; padding: 36px 64px 40px; box-sizing: border-box; display: flex; flex-direction: column; }
+.g-top { display: flex; align-items: center; gap: 18px; margin-bottom: 56px; }
+.g-top span { flex: 1; color: var(--la-lime); font-family: var(--la-font-heading); font-weight: 700; font-size: 18px; }
+.g-kicker { margin: 0 0 10px; color: var(--la-lime); font-family: var(--la-font-heading); font-weight: 700; font-size: 20px; }
+.guide h2 { margin: 0; max-width: 1000px; font-family: var(--la-font-heading); font-weight: 700; font-size: clamp(44px, 4.4vw, 76px); line-height: 1; letter-spacing: -.02em; }
+.g-sub { margin: 18px 0 44px; max-width: 820px; color: var(--muted); font-size: 22px; line-height: 1.4; }
+.g-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.g-steps li { padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.03); }
+.g-steps b { display: block; font-family: var(--la-font-heading); font-size: 64px; line-height: 1; color: var(--la-lime); margin-bottom: 18px; }
+.guide h3 { margin: 0 0 8px; font-family: var(--la-font-heading); font-size: 26px; }
+.guide li p { margin: 0; color: #cfd3cc; font-size: 18px; line-height: 1.4; }
+.g-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.g-tiles li { padding: 24px 26px; border-radius: 16px; border: 1px solid var(--line); border-top: 4px solid var(--la-lime); background: rgba(255,255,255,.03); }
+.g-stats { display: flex; gap: 18px; margin-bottom: 26px; }
+.g-stats p { flex: 1; margin: 0; padding: 22px 26px; border-radius: 16px; background: var(--la-lime); color: #0a0a0a; font-size: 19px; font-weight: 700; }
+.g-stats b { display: block; font-family: var(--la-font-heading); font-size: 72px; line-height: 1; margin-bottom: 6px; }
+.g-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.g-stack > div { padding: 24px 26px; border: 1px solid var(--line); border-radius: 16px; }
+.g-stack ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.g-stack li { color: #e8ebe5; font-size: 18px; }
+.g-nav { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 40px; }
+.g-dots { flex: 1; display: flex; gap: 8px; }
+.g-dots i { width: 14px; height: 6px; border-radius: 3px; background: #444; }
+.g-dots i.on { width: 40px; background: var(--la-lime); }
+.g-nav .btn { min-height: 60px; font-size: 19px; }

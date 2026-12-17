@@ -12,9 +12,9 @@ describe('validateLead', () => {
     expect(v.ok).toBe(false);
     expect(v.errors.email).toBeTruthy();
   });
-  it('requires name and club', () => {
+  it('requires a name, and takes the club from the design when none is typed', () => {
     expect(validateLead({ ...lead, name: ' ' }).ok).toBe(false);
-    expect(validateLead({ ...lead, club: '' }).ok).toBe(false);
+    expect(validateLead({ ...lead, club: '' }).ok).toBe(true);
   });
   it('accepts a complete lead', () => {
     expect(validateLead(lead).ok).toBe(true);

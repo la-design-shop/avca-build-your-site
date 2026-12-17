@@ -44,5 +44,7 @@ describe('flow', () => {
     expect(getMode('?mode=booth', 390)).toBe('booth');
     expect(getMode('', 390)).toBe('phone');
     expect(getMode('', 1920)).toBe('booth');
+    expect(getMode('', 1920, '#phone')).toBe('phone');
+    expect(getMode('', 390, '#booth')).toBe('booth');
   });
 });

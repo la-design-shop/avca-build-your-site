@@ -15,7 +15,7 @@ export const CAMERA = {
   done: { zone: 'page' },
 };
 
-const EMPTY_LEAD = { name: '', email: '', club: '', platform: '', wantsDemo: true, website: '' };
+const EMPTY_LEAD = { name: '', email: '', club: '', role: '', size: '', platform: '', websiteToday: '', timing: '', wantsDemo: true, website: '' };
 
 export function createFlow(onChange = () => {}) {
   let i = 0;
@@ -39,7 +39,10 @@ export function createFlow(onChange = () => {}) {
   return api;
 }
 
-export function getMode(search = '', width = 1920) {
+export function getMode(search = '', width = 1920, hash = '') {
+  // #phone / #booth also pick the mode, for hosts that pass only a plain #name (the hosted test build)
+  const h = String(hash).replace('#', '');
+  if (h === 'booth' || h === 'phone') return h;
   const m = new URLSearchParams(search).get('mode');
   if (m === 'booth' || m === 'phone') return m;
   return width < 700 ? 'phone' : 'booth';

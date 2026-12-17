@@ -1,6 +1,7 @@
 import { createFlow, getMode, CAMERA } from './flow.js';
 import { mountPreview } from './preview.js';
 import { showToast } from './toast.js';
+import { ROLES, SIZES, PLATFORMS, WEBSITES, TIMINGS } from './leads.js';
 import { renderHome, TEMPLATE_META } from './templates/index.js';
 import { SPORT_INFO } from './templates/common.js';
 import { PALETTES } from './color.js';
@@ -13,13 +14,12 @@ import { hooks } from './hooks.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
-const mode = getMode(location.search, window.innerWidth);
+const mode = getMode(location.search, window.innerWidth, location.hash);
 app.classList.add(`mode-${mode}`);
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('no-motion');
 
 const BUILD = ['style', 'name', 'colors', 'crest', 'sport'];
 const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'Next: sport', sport: 'See my site' };
-const PLATFORMS = ['LeagueApps', 'SportsEngine', 'TeamSnap', 'PlayMetrics', 'Other', 'None yet'];
 const SAMPLES = [
   { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
   { style: 'nevada', name: 'Lone Star VBC', est: 'Est. 2009', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: 6 },
@@ -161,11 +161,22 @@ function startAttract() {
   show();
   clearInterval(attractTimer);
   attractTimer = setInterval(show, 4500);
-  const qr = mode === 'booth' ? hooks.qr(`${location.origin}/?mode=phone`) : '';
+  const qr = mode === 'booth' ? hooks.qr(new URL('./#phone', location.href).href) : '';
   const box = $('#attract-qr');
   box.hidden = !qr;
-  if (qr) box.innerHTML = `<div class="qr">${qr}</div><p>Or build it on your phone</p>`;
+  if (qr) box.innerHTML = `<div class="qr">${qr}</div><p>Point your camera here</p>`;
 }
+
+// Start-screen copy from the canvas mockups: the booth hooks people walking past, the phone gets going.
+function setAttractCopy() {
+  const booth = mode === 'booth';
+  $('#attract-eyebrow').textContent = booth ? 'The Design Shop, Booth 1105' : 'The Design Shop';
+  $('#attract-title').textContent = booth ? "Your club's new website in 60 seconds." : "Build your club's website in 60 seconds.";
+  $('#attract-lede').textContent = booth ? "Scan the code, pick a style, add your name and colors. It's yours to keep." : 'Pick a style, add your name and colors, and keep the link.';
+  $('#start').textContent = booth ? 'Build it with us' : 'Start building';
+  $('#attract-note').hidden = !booth;
+}
+setAttractCopy();
 
 /* ---------------- reveal ---------------- */
 function showReveal() {
@@ -212,46 +223,149 @@ function showReveal() {
 function hideReveal() { stopReveal(); $('#reveal').hidden = true; }
 
 /* ---------------- lead + done ---------------- */
+const QUESTIONS = {
+  role: ['Your role', ROLES],
+  size: ['Club size', SIZES],
+  platform: ['What do you register players with today?', PLATFORMS],
+  websiteToday: ['Your website today', WEBSITES],
+  timing: ['When are you looking to launch?', TIMINGS],
+};
+const chipGroup = (key, l) => `<div class="field"><span>${QUESTIONS[key][0]}</span><div class="chips" data-key="${key}">${QUESTIONS[key][1].map((v) => `<button type="button" class="chip" data-chip="${esc(v)}" aria-pressed="${l[key] === v}">${esc(v)}</button>`).join('')}</div></div>`;
+const demoToggle = (l) => `<label class="toggle"><input type="checkbox" name="wantsDemo" ${l.wantsDemo ? 'checked' : ''}>Book a 15-minute demo of the real build</label>`;
+const FINE = '<p class="fine">We only use this to send your site and follow up about it.</p>';
+
+function bindChips(form) {
+  form.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-chip]');
+    if (!chip) return;
+    const group = chip.closest('[data-key]');
+    flow.setLead({ [group.dataset.key]: chip.dataset.chip });
+    group.querySelectorAll('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  });
+}
+
 function showLead() {
   const d = flow.design;
   if (!flow.lead.clientId) flow.setLead({ clientId: (crypto.randomUUID && crypto.randomUUID()) || '' });
   const l = flow.lead;
   const sheet = $('#sheet');
   sheet.hidden = false;
-  sheet.innerHTML = `<div class="sheet-card"><form id="lead-form" novalidate>
-    <h2>Where should we send ${esc(d.name)}'s site?</h2>
-    <p class="sub">We'll send you the link, and our team can show you what launching it takes.</p>
-    <label class="field"><span>Your name</span><input name="name" autocomplete="name" value="${esc(l.name)}" required></label>
-    <label class="field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" value="${esc(l.email)}" required></label>
-    <label class="field"><span>Club</span><input name="club" value="${esc(l.club || d.name)}" required></label>
-    <div class="field"><span>What do you register players with today?</span><div class="chips">${PLATFORMS.map((p) => `<button type="button" class="chip" data-platform="${p}" aria-pressed="${l.platform === p}">${p}</button>`).join('')}</div></div>
-    <label class="toggle"><input type="checkbox" name="wantsDemo" ${l.wantsDemo ? 'checked' : ''}>Book a 15-minute demo of the real build</label>
-    <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-    <p class="err" id="lead-err" role="alert"></p>
-    <div class="done-actions"><button type="button" class="btn ghost" id="lead-back">Back to my site</button><button type="submit" class="btn go" id="lead-send">Send my site</button></div>
-    <p class="fine">We only use this to send your site and follow up about it.</p>
-  </form></div>`;
+  const contact = `<label class="field"><span>Your name</span><input name="name" autocomplete="name" value="${esc(l.name)}" required></label>
+    <label class="field"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" value="${esc(l.email)}" required></label>`;
+  const hp = '<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>';
+  sheet.innerHTML = mode === 'booth'
+    ? `<div class="sheet-card"><form id="lead-form" novalidate>
+      <h2>Where should we send ${esc(d.name)}'s site?</h2>
+      <p class="sub">Scan to take the link home. A few taps help us follow up with the right next step.</p>
+      ${contact}${['role', 'size', 'platform', 'websiteToday', 'timing'].map((k) => chipGroup(k, l)).join('')}${demoToggle(l)}${hp}
+      <p class="err" id="lead-err" role="alert"></p>
+      <div class="done-actions"><button type="button" class="btn ghost" id="lead-back">Back to my site</button><button type="submit" class="btn go" id="lead-send">Send my site</button></div>${FINE}
+    </form></div>`
+    : `<div class="sheet-card"><form id="lead-form" novalidate>
+      <p class="step-tag">1 of 2</p>
+      <h2>Where should we send ${esc(d.name)}'s site?</h2>
+      <p class="sub">Your link shows on the next screen, and our team follows up by email.</p>
+      ${contact}${chipGroup('role', l)}${hp}
+      <p class="err" id="lead-err" role="alert"></p>
+      <div class="done-actions"><button type="button" class="btn ghost" id="lead-back">Back</button><button type="submit" class="btn go" id="lead-send">Send my site</button></div>${FINE}
+    </form></div>`;
   const form = $('#lead-form');
   if (mode === 'booth') setTimeout(() => form.name.focus(), 80);
-  form.addEventListener('click', (e) => {
-    const chip = e.target.closest('[data-platform]');
-    if (!chip) return;
-    flow.setLead({ platform: chip.dataset.platform });
-    form.querySelectorAll('[data-platform]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-  });
+  bindChips(form);
   $('#lead-back').addEventListener('click', () => flow.back());
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    flow.setLead({ name: form.name.value.trim(), email: form.email.value.trim(), club: form.club.value.trim(), wantsDemo: form.wantsDemo.checked, website: form.website.value });
+    flow.setLead({ name: form.name.value.trim(), email: form.email.value.trim(), club: d.name, website: form.website.value, ...(form.wantsDemo ? { wantsDemo: form.wantsDemo.checked } : {}) });
     const v = hooks.validate(flow.lead);
     if (!v.ok) { $('#lead-err').textContent = Object.values(v.errors)[0]; return; }
     const btn = $('#lead-send');
     btn.disabled = true; btn.textContent = 'Sending';
-    const result = await hooks.submit(flow.lead, flow.design, mode);
+    const result = await hooks.submit(flow.lead, flow.design, mode, mode === 'booth' ? 'full' : 'contact');
     app.dataset.saved = result;
+    if (mode === 'booth') flow.next(); else showDetails();
+  });
+}
+
+/** Phone step 2: optional answers that shape the follow-up. */
+function showDetails() {
+  const l = flow.lead;
+  const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="sheet-card"><form id="details-form" novalidate>
+    <p class="step-tag">2 of 2, optional</p>
+    <h2>Your link is ready.</h2>
+    <p class="sub">Four taps so our follow-up fits your club.</p>
+    ${['size', 'platform', 'websiteToday', 'timing'].map((k) => chipGroup(k, l)).join('')}${demoToggle(l)}
+    <div class="done-actions"><button type="button" class="btn ghost" id="details-skip">Skip</button><button type="submit" class="btn go" id="details-send">Finish</button></div>
+  </form></div>`;
+  const form = $('#details-form');
+  bindChips(form);
+  sheet.querySelector('.sheet-card').scrollTop = 0;
+  $('#details-skip').addEventListener('click', () => flow.next());
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    flow.setLead({ wantsDemo: form.wantsDemo.checked });
+    const btn = $('#details-send');
+    btn.disabled = true; btn.textContent = 'Saving';
+    await hooks.submitDetails(flow.lead, flow.design, mode);
     flow.next();
   });
 }
+
+/* ---------------- guided walkthrough (booth) ---------------- */
+const GUIDE = [
+  {
+    kicker: 'How the Design Shop works', title: 'From this mockup to your live site.',
+    sub: 'The same team that made these styles builds yours. Four steps, one point of contact the whole way.',
+    body: () => `<ol class="g-steps">${[
+      ['Kickoff', 'We learn your programs, your season and how families find you today.'],
+      ['Design', 'Your colors and crest on a layout proven across Design Shop sites, like the one you just built.'],
+      ['Build', 'We build it on WordPress with LeagueApps registration wired in, and load your content.'],
+      ['Launch', 'We launch, train your staff and stay on call. Video tutorials cover everyday edits.'],
+    ].map(([h, p], i) => `<li><b>0${i + 1}</b><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`,
+    next: 'Next: custom builds',
+  },
+  {
+    kicker: 'Custom development', title: "When a template isn't enough, we build it.",
+    sub: 'Custom features that read live from LeagueApps, so your site keeps itself up to date. Built once in our own toolkit, tested across partner sites.',
+    body: () => `<ul class="g-tiles">${[
+      ['Live rosters', 'Team rosters pulled straight from LeagueApps, always current.'],
+      ['Standings', 'Tables that update after every game, no copy and paste.'],
+      ['Staff directory', 'Coach cards with photos and bios, one tap to open.'],
+      ['Program finder', 'Families filter by age, season and location to find their fit.'],
+      ['Location maps', 'Every club, gym and field on one searchable map.'],
+      ['Events and tournaments', 'Dates, details and registration links in one place.'],
+    ].map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`,
+    next: 'Next: our stack',
+  },
+  {
+    kicker: 'Our stack', title: 'How we build, host and measure.',
+    sub: 'Proven tools, one team responsible for all of it.',
+    body: () => `<div class="g-stats"><p><b>1,400+</b>club sites built and running</p><p><b>20</b>new launches a month, on average</p></div>
+      <div class="g-stack">${[
+      ['Build', ['WordPress', 'Beaver Builder', 'ACF Pro', 'Design Shop Toolkit modules']],
+      ['Host', ['Managed WordPress hosting', 'WP Engine and Flywheel', 'Your own domain']],
+      ['Register and measure', ['LeagueApps registration built in', 'Google Analytics 4', 'Google Tag Manager', 'Meta Pixel conversion tracking']],
+    ].map(([h, items]) => `<div><h3>${h}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`,
+    next: 'Send it to my phone',
+  },
+];
+let guidePage = 0;
+
+function showGuide(i = 0) {
+  guidePage = i;
+  const g = GUIDE[i];
+  const box = $('#guide');
+  box.hidden = false;
+  box.innerHTML = `<div class="g-card">
+    <header class="g-top"><img class="la-logo" src="assets/brand/logo-white.svg" alt="LeagueApps" width="130" height="31"><span>The Design Shop</span><button type="button" class="btn ghost g-close" id="g-close">Back to the site</button></header>
+    <p class="g-kicker">${g.kicker}</p><h2>${g.title}</h2><p class="g-sub">${g.sub}</p>${g.body()}
+    <footer class="g-nav"><span class="g-dots">${GUIDE.map((_, n) => `<i class="${n === i ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="btn ghost" id="g-back">Back</button><button type="button" class="btn go" id="g-next">${g.next}</button></footer>
+  </div>`;
+  $('#g-close').addEventListener('click', hideGuide);
+  $('#g-back').addEventListener('click', () => (i === 0 ? hideGuide() : showGuide(i - 1)));
+  $('#g-next').addEventListener('click', () => { if (i < GUIDE.length - 1) showGuide(i + 1); else { hideGuide(); flow.next(); } });
+}
+function hideGuide() { const box = $('#guide'); box.hidden = true; box.innerHTML = ''; }
 
 function showDone() {
   const d = flow.design;
@@ -294,6 +408,7 @@ function update() {
     next.textContent = NEXT_LABEL[step];
     next.disabled = step === 'name' && !d.name.trim();
   }
+  if (step !== 'reveal' && changed) hideGuide();
   if (step === 'reveal' && changed) { hideSheet(); showReveal(); }
   if (step === 'lead' && changed) { if ($('#reveal').hidden) showReveal(); showLead(); }
   if (step === 'done' && changed) showDone();
@@ -306,6 +421,7 @@ $('#next').addEventListener('click', () => flow.next());
 $('#back').addEventListener('click', () => flow.back());
 $('#edit').addEventListener('click', () => flow.go('style'));
 $('#send').addEventListener('click', () => flow.next());
+$('#guide-btn').addEventListener('click', () => showGuide(0));
 document.querySelectorAll('[data-device]').forEach((b) => b.addEventListener('click', () => {
   device = b.dataset.device;
   document.querySelectorAll('[data-device]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

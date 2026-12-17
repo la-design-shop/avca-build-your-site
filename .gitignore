@@ -2,3 +2,5 @@ node_modules
 .superpowers
 .vercel
 upload
+.build-artifact/
+dist-artifact/

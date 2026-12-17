@@ -13,7 +13,7 @@
 <div id="app" class="app" data-step="attract">
   <aside class="rail">
     <header class="rail-top">
-      <img class="la-logo" src="/assets/brand/logo-white.svg" alt="LeagueApps" width="160" height="38">
+      <img class="la-logo" src="assets/brand/logo-white.svg" alt="LeagueApps" width="160" height="38">
       <span class="ds-tag">The Design Shop</span>
     </header>
     <div class="rail-body" id="panel"></div>
@@ -35,25 +35,28 @@
   </main>
   <section class="attract" id="attract" aria-label="Start">
     <div class="attract-copy">
-      <img class="la-logo" src="/assets/brand/logo-white.svg" alt="LeagueApps" width="200" height="48">
-      <p class="eyebrow">The Design Shop</p>
-      <h1>Build your club's website in 60 seconds.</h1>
-      <p class="lede">Pick a real Design Shop site, add your name and colors, and take it home on your phone.</p>
-      <button type="button" class="btn go xl" id="start">Start building</button>
+      <img class="la-logo" src="assets/brand/logo-white.svg" alt="LeagueApps" width="200" height="48">
+      <p class="eyebrow" id="attract-eyebrow">The Design Shop</p>
+      <h1 id="attract-title">Build your club's website in 60 seconds.</h1>
+      <p class="lede" id="attract-lede">Pick a style, add your name and colors, and keep the link.</p>
       <div class="attract-qr" id="attract-qr" hidden></div>
+      <button type="button" class="btn go xl" id="start">Start building</button>
+      <p class="attract-note" id="attract-note" hidden>On the big screen, with someone from the Design Shop.</p>
     </div>
     <div class="attract-stage"><div id="attract-preview"></div><p class="attract-cap" id="attract-cap"></p></div>
   </section>
   <section class="reveal" id="reveal" aria-label="Your site" hidden>
     <div class="reveal-bar">
-      <img class="la-logo" src="/assets/brand/logo-white.svg" alt="LeagueApps" width="130" height="31">
+      <img class="la-logo" src="assets/brand/logo-white.svg" alt="LeagueApps" width="130" height="31">
       <p id="reveal-title"></p>
       <button type="button" class="btn ghost" id="edit">Change something</button>
+      <button type="button" class="btn ghost" id="guide-btn">How we would build it</button>
       <button type="button" class="btn go" id="send">Send it to my phone</button>
     </div>
     <div class="reveal-scroll" id="reveal-scroll"><div class="reveal-size"><div class="reveal-canvas" id="reveal-canvas"></div></div></div>
   </section>
   <section class="sheet" id="sheet" hidden></section>
+  <section class="guide" id="guide" aria-label="How the Design Shop builds it" hidden></section>
 </div>
 <script type="module" src="/src/app.js"></script>
 </body>

@@ -1,1 +1,1 @@
-import{C as i,v as o,w as n,y as r}from"./chunk-QZDVJBLG.js";var e=document.getElementById("view"),s=()=>{},a=()=>{s(),e.innerHTML=i(location.hash),o(e);let t=e.querySelector(".vw-site");t&&(s=n(t,m=>r(document.body,m)))};a();window.addEventListener("hashchange",a);
+import{D as i,v as o,w as n,y as r}from"./chunk-H47KK3TA.js";var e=document.getElementById("view"),s=()=>{},a=()=>{s(),e.innerHTML=i(location.hash),o(e);let t=e.querySelector(".vw-site");t&&(s=n(t,m=>r(document.body,m)))};a();window.addEventListener("hashchange",a);
