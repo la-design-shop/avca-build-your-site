@@ -137,7 +137,7 @@ function showReveal() {
     if (!alive) return;
     if (t > startAt) {
       const dt = prev ? t - prev : 16;
-      scroller.scrollTop += (dt / 1000) * 90;
+      scroller.scrollTop += (dt / 1000) * 110;
       if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) return;
     }
     prev = t > startAt ? t : 0;
