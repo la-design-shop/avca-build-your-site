@@ -110,6 +110,7 @@
 .tp-foot-main { border-right: 1px solid rgba(255,255,255,.14); }
 .tp-foot-top { display: flex; justify-content: space-between; align-items: center; padding: 20px 26px; border-bottom: 1px solid rgba(255,255,255,.14); }
 .tp-hash { font-size: 34px; }
+.tp-foot-id { display: flex; align-items: center; gap: 12px; } .tp-foot-id b { font-size: 15px; text-transform: uppercase; max-width: 220px; line-height: 1.1; }
 .tp-foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; padding: 22px 26px; border-bottom: 1px solid rgba(255,255,255,.14); }
 .tp-foot-cols:last-child { border-bottom: 0; }
 .tp-foot h5 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .75; margin-bottom: 12px; }

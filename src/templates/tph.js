@@ -55,7 +55,7 @@ export function tph(design) {
 <footer class="tp-foot">
   <div class="tp-foot-in">
     <div class="tp-foot-main">
-      <div class="tp-foot-top">${c.crest('sm')}<span class="tp-hash">#Train${c.first}</span></div>
+      <div class="tp-foot-top"><span class="tp-foot-id">${c.crest('sm')}<b>${c.name}</b></span><span class="tp-hash">#Train${c.first}</span></div>
       <div class="tp-foot-cols">
         <div><h5>Programs</h5><a>Club teams</a><a>Camps &amp; clinics</a><a>Private training</a><a>Tournaments</a><a>Recruiting</a></div>
         <div><h5>Inside ${c.first}</h5><a>About</a><a>Coaches</a><a>Careers</a><a>FAQs</a><a>Policies</a></div>

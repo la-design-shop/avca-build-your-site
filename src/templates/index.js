@@ -8,11 +8,11 @@ import { tnba } from './tnba.js';
 const RENDER = { nevada, bolts, fountain, tph, tnba };
 
 export const TEMPLATE_META = {
-  nevada: { label: 'Nevada', blurb: 'Bright, photo-first, built for multi-program clubs' },
-  bolts: { label: 'Bolts', blurb: 'Dark, bold and elite, made for big numbers' },
-  fountain: { label: 'Fountain City', blurb: 'Classic club feel with a centered crest' },
-  tph: { label: 'TPH Academy', blurb: 'Academy-style, wide type, mission-driven' },
-  tnba: { label: 'TNBA', blurb: 'Black and white, editorial, all attitude' },
+  nevada: { label: 'Showcase', blurb: 'Bright and photo-first, built for clubs with lots of programs' },
+  bolts: { label: 'Elite', blurb: 'Dark and bold, made for big numbers and big results' },
+  fountain: { label: 'Classic', blurb: 'Traditional club feel with your crest front and center' },
+  tph: { label: 'Academy', blurb: 'Wide type and your mission up front' },
+  tnba: { label: 'Editorial', blurb: 'Black and white, magazine-style, all attitude' },
 };
 
 export function renderHome(design) {
