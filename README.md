@@ -1,0 +1,36 @@
+# Build Your Club Site (AVCA 2026 booth)
+
+The Design Shop's "create your own club site" customizer for the LeagueApps booth at the AVCA Convention.
+
+- Live: https://avca-build-your-site.vercel.app
+- Kiosk: https://avca-build-your-site.vercel.app/?mode=booth (phones always get the phone flow)
+
+## Deploying
+
+Every push to `main` deploys to production on Vercel (project `avca-build-your-site`, team `leagueapps-design-shop`).
+The site is prebuilt: Vercel serves `dist/` as is (see `vercel.json`), so build and commit before pushing:
+
+```bash
+npm test
+bash build.sh                  # dist/ for the live site
+TARGET=artifact bash build.sh  # dist-artifact/ for the claude.ai test build (not committed)
+git add -A && git commit -m "..." && git push origin HEAD:main
+```
+
+To undo a bad release, use Instant Rollback on the previous deployment in the Vercel dashboard.
+
+## Data
+
+Supabase project `avca-booth` (`tyrsqusxjgqfqelrrmqg`). The public key can only insert; nothing is readable through the API.
+
+- `public.leads`: booth and phone leads. Copied hourly into the Google Sheet "AVCA 2026 Booth Leads" by a scheduled task.
+- `public.client_errors`: uncaught errors and iPhone tab crash-reloads from visitors' devices. Check this first when something breaks.
+
+Migrations live in `supabase/`.
+
+## Kiosk behavior
+
+- First tap goes fullscreen; F toggles it; the pointer hides when idle.
+- Abandoned builds reset to the start screen after 60 s (3 min on the finished site).
+- An uncaught error resets to the start screen; repeated errors reload the page.
+- The page reloads itself after an hour, only while idle on the start screen.
