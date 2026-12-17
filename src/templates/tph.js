@@ -1,4 +1,4 @@
-import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor, credit } from './common.js';
+import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor } from './common.js';
 
 /** Academy: wide type, mission up front, angled panels, numbers over photos and a closing call to action. */
 export function tph(design) {
@@ -67,6 +67,6 @@ export function tph(design) {
     </div>
     <div class="tp-foot-spon"><h5>Partners &amp; sponsors</h5><div>${[1, 2, 3, 4, 5, 6].map(sponsor).join('')}</div></div>
   </div>
-  <div class="tp-foot-bar"><span>Member Login &nbsp;•&nbsp; Contact &nbsp;•&nbsp; Back to Top</span>${credit}</div>
+  <div class="tp-foot-bar"><span>Member Login &nbsp;•&nbsp; Contact &nbsp;•&nbsp; Back to Top</span>${c.credit}</div>
 </footer>`);
 }

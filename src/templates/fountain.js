@@ -1,4 +1,4 @@
-import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor, credit } from './common.js';
+import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor } from './common.js';
 
 /** Classic: traditional club site with a centered crest, notched video band and a full sponsor + news footer run. */
 export function fountain(design) {
@@ -76,6 +76,6 @@ export function fountain(design) {
     </div>
     <div class="fc-foot-spon"><h5>Partners &amp; sponsors</h5>${sponsor(1)}</div>
   </div>
-  <div class="fc-foot-bar"><span>Member Login &nbsp;•&nbsp; Back to Top</span>${credit}</div>
+  <div class="fc-foot-bar"><span>Member Login &nbsp;•&nbsp; Back to Top</span>${c.credit}</div>
 </footer>`);
 }

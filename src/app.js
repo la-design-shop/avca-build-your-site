@@ -3,7 +3,7 @@ import { mountPreview } from './preview.js';
 import { renderHome, TEMPLATE_META } from './templates/index.js';
 import { SPORT_INFO } from './templates/common.js';
 import { PALETTES } from './color.js';
-import { crestSVG, sportIcon } from './crest.js';
+import { crestSVG, sportIcon, MARKS, MARK_GROUPS, LOGO_CREST } from './crest.js';
 import { processLogo, LOGO_TYPES } from './logo.js';
 import { esc } from './escape.js';
 import { STYLES, SPORTS } from './state.js';
@@ -20,11 +20,11 @@ const BUILD = ['style', 'name', 'colors', 'crest', 'sport'];
 const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'Next: sport', sport: 'See my site' };
 const PLATFORMS = ['LeagueApps', 'SportsEngine', 'TeamSnap', 'PlayMetrics', 'Other', 'None yet'];
 const SAMPLES = [
-  { style: 'nevada', name: 'Lone Star VBC', est: 'Est. 2009', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: 0 },
-  { style: 'bolts', name: 'Harbor City Elite', est: 'Est. 1998', sport: 'volleyball', primary: '#5AAEE0', secondary: '#0E1B2A', crest: 2 },
-  { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 1 },
-  { style: 'tph', name: 'Summit Volleyball Academy', est: 'Est. 2011', sport: 'volleyball', primary: '#4B1D8F', secondary: '#F2B705', crest: 0 },
-  { style: 'tnba', name: 'Westside 18s', est: 'Est. 2005', sport: 'volleyball', primary: '#F26B1D', secondary: '#0B2545', crest: 2 },
+  { style: 'nevada', name: 'Lone Star VBC', est: 'Est. 2009', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: 6 },
+  { style: 'bolts', name: 'Harbor City Elite', est: 'Est. 1998', sport: 'volleyball', primary: '#5AAEE0', secondary: '#0E1B2A', crest: 10 },
+  { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
+  { style: 'tph', name: 'Summit Volleyball Academy', est: 'Est. 2011', sport: 'volleyball', primary: '#4B1D8F', secondary: '#F2B705', crest: 11 },
+  { style: 'tnba', name: 'Westside 18s', est: 'Est. 2005', sport: 'volleyball', primary: '#F26B1D', secondary: '#0B2545', crest: 9 },
 ];
 
 let device = mode === 'phone' ? 'phone' : 'desktop';
@@ -32,7 +32,7 @@ let lastStep = null;
 let stopReveal = () => {};
 let attractTimer = 0;
 
-const preview = mountPreview($('#preview'));
+const preview = mountPreview($('#preview'), { scroll: true });
 const attractPreview = mountPreview($('#attract-preview'));
 const flow = createFlow(update);
 
@@ -42,10 +42,24 @@ const slug = (n) => (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourc
 const UPLOAD_ICON = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
 let logoBusy = false;
 
+let crestTab = '';
+const tabFor = (d) => (d.crest === LOGO_CREST && d.logo ? 'logo' : (MARKS[d.crest] || MARKS[0]).group);
+
 function logoTile(d) {
-  if (logoBusy) return '<button type="button" class="crest-btn logo-btn busy" data-logo-pick aria-busy="true"><span class="logo-cta"><b>Reading your logo</b></span></button>';
-  if (!d.logo) return `<button type="button" class="crest-btn logo-btn" data-logo-pick aria-label="Upload your logo">${UPLOAD_ICON}<span class="logo-cta"><b>Upload your logo</b><small>PNG, JPG or SVG</small></span></button>`;
-  return `<div class="logo-slot"><button type="button" class="crest-btn logo-btn has" data-crest="3" aria-pressed="${d.crest === 3}" aria-label="Your logo"><img src="${d.logo}" alt=""></button><button type="button" class="logo-swap" data-logo-pick>Replace</button></div>`;
+  return `<div class="logo-slot"><button type="button" class="crest-btn logo-btn has" data-crest="${LOGO_CREST}" aria-pressed="${d.crest === LOGO_CREST}" aria-label="Your logo"><img src="${d.logo}" alt=""><span>Your logo</span></button><button type="button" class="logo-swap" data-logo-pick>Replace</button></div>`;
+}
+
+function crestTiles(d) {
+  if (crestTab === 'logo' && d.logo) return logoTile(d);
+  return MARKS.map((m, i) => (m.group === crestTab ? `<button type="button" class="crest-btn" data-crest="${i}" aria-pressed="${d.crest === i}" aria-label="${m.label}">${crestSVG(d, i)}<span>${m.label}</span></button>` : '')).join('');
+}
+
+function crestBody(d) {
+  const tabs = [...(d.logo ? [{ id: 'logo', label: 'Your logo' }] : []), ...MARK_GROUPS];
+  return `<div class="ctabs" role="tablist">${tabs.map((t) => `<button type="button" role="tab" data-ctab="${t.id}" aria-selected="${crestTab === t.id}">${t.label}</button>`).join('')}</div>`
+    + `<div class="crests${crestTab === 'logo' ? ' one' : ''}">${crestTiles(d)}</div>`
+    + `<div class="logo-line">${logoBusy ? '<span class="logo-link">Reading your logo</span>' : `<button type="button" class="logo-link" data-logo-pick>${UPLOAD_ICON}${d.logo ? 'Upload a different logo' : 'Have your logo? Upload it'}</button>`}${crestTab === 'mascots' ? '<small class="art-credit">Mascot art: game-icons.net, CC BY 3.0</small>' : ''}</div>`
+    + '<p class="logo-err" id="logo-err" role="alert"></p>';
 }
 
 const LOGO_ERRORS = {
@@ -58,13 +72,15 @@ async function takeLogo(file) {
   if (!file || logoBusy) return;
   const err = $('#logo-err');
   if (err) err.textContent = '';
-  logoBusy = true; syncPanel(flow.step);
+  logoBusy = true; renderCrestBody();
   try {
     const logo = await processLogo(file);
     logoBusy = false;
-    flow.set({ logo, crest: 3 });
+    crestTab = 'logo';
+    flow.set({ logo, crest: LOGO_CREST });
+    renderCrestBody();
   } catch (e) {
-    logoBusy = false; syncPanel(flow.step);
+    logoBusy = false; renderCrestBody();
     const box = $('#logo-err');
     if (box) box.textContent = LOGO_ERRORS[e.message] || LOGO_ERRORS.read;
   }
@@ -87,13 +103,13 @@ function renderPanel(step) {
       + `<label class="field"><span>Club name</span><input id="f-name" maxlength="48" autocomplete="organization" placeholder="Lone Star Volleyball Club" value="${esc(d.name)}"></label>`
       + `<label class="field"><span>Your Est. line (optional)</span><input id="f-est" maxlength="24" placeholder="Est. 2009" value="${esc(d.est)}"><small>A founding year or a short motto. It shows up in your hero.</small></label>`;
   } else if (step === 'colors') {
-    html = stepHeader(step, 'Your club colors', 'Pick a pair, or dial in your exact colors.')
-      + `<div class="palettes">${PALETTES.map((p) => `<button type="button" class="pal" data-pal="${p.id}" aria-label="${p.label}" aria-pressed="${p.primary === d.primary && p.secondary === d.secondary}"><i style="background:${p.primary}"></i><em style="background:${p.secondary}"></em></button>`).join('')}</div>`
+    html = stepHeader(step, 'Your club colors', 'Classic college pairs, or dial in your exact colors.')
+      + `<div class="palettes">${PALETTES.map((p) => `<button type="button" class="pal" data-pal="${p.id}" aria-label="${p.label}" title="${p.label}" aria-pressed="${p.primary === d.primary && p.secondary === d.secondary}"><i style="background:${p.primary}"></i><em style="background:${p.secondary}"></em></button>`).join('')}</div>`
       + `<div class="custom">${['primary', 'secondary'].map((k) => `<div class="swatch"><input type="color" data-color="${k}" value="${d[k]}" aria-label="${k} color"><div><label>${k === 'primary' ? 'Main color' : 'Accent color'}</label><input type="text" data-hex="${k}" value="${d[k]}" maxlength="7" spellcheck="false"></div></div>`).join('')}</div>`;
   } else if (step === 'crest') {
-    html = stepHeader(step, 'Your crest', mode === 'booth' ? 'Upload your logo, drop it here, or start with a crest built from your initials.' : 'Upload your logo, or start with a crest built from your initials.')
-      + `<div class="crests">${logoTile(d)}${[0, 1, 2].map((v) => `<button type="button" class="crest-btn" data-crest="${v}" aria-pressed="${d.crest === v}" aria-label="Crest ${v + 1}">${crestSVG(d, v)}</button>`).join('')}</div>`
-      + `<input type="file" id="f-logo" accept="${LOGO_TYPES.join(',')}" hidden><p class="logo-err" id="logo-err" role="alert"></p>`;
+    crestTab = tabFor(d);
+    html = stepHeader(step, 'Your crest', 'Pick a mark in your colors. Your real logo goes in when we build the site.')
+      + `<div id="crest-body">${crestBody(d)}</div><input type="file" id="f-logo" accept="${LOGO_TYPES.join(',')}" hidden>`;
   } else if (step === 'sport') {
     html = stepHeader(step, 'Your sport', 'We fill the site with programs that fit it.')
       + `<div class="sports">${SPORTS.map((s) => `<button type="button" class="sport-btn" data-sport="${s}" aria-pressed="${d.sport === s}">${sportIcon(s)}<span>${SPORT_INFO[s].label}</span></button>`).join('')}</div>`;
@@ -120,10 +136,16 @@ function syncPanel(step) {
   panel.querySelectorAll('[data-color]').forEach((i) => { if (document.activeElement !== i) i.value = d[i.dataset.color]; });
   panel.querySelectorAll('[data-hex]').forEach((i) => { if (document.activeElement !== i) i.value = d[i.dataset.hex]; });
   if (step === 'crest') {
-    panel.querySelectorAll('[data-crest]').forEach((b) => { if (b.dataset.crest !== '3') b.innerHTML = crestSVG(d, Number(b.dataset.crest)); });
-    const slot = panel.querySelector('.logo-slot, .logo-btn:not(.has)');
-    if (slot) slot.outerHTML = logoTile(d);
+    panel.querySelectorAll('[data-crest]').forEach((b) => {
+      const i = Number(b.dataset.crest);
+      if (i !== LOGO_CREST) b.innerHTML = `${crestSVG(d, i)}<span>${MARKS[i].label}</span>`;
+    });
   }
+}
+
+function renderCrestBody() {
+  const box = $('#crest-body');
+  if (box) box.innerHTML = crestBody(flow.design);
 }
 
 /* ---------------- attract ---------------- */
@@ -295,6 +317,7 @@ $('#panel').addEventListener('click', (e) => {
   if (t.dataset.style) flow.set({ style: t.dataset.style });
   if (t.dataset.pal) { const p = PALETTES.find((x) => x.id === t.dataset.pal); flow.set({ primary: p.primary, secondary: p.secondary }); }
   if ('logoPick' in t.dataset) { $('#f-logo').click(); return; }
+  if (t.dataset.ctab) { crestTab = t.dataset.ctab; renderCrestBody(); return; }
   if (t.dataset.crest) flow.set({ crest: Number(t.dataset.crest) });
   if (t.dataset.sport) flow.set({ sport: t.dataset.sport });
 });

@@ -1,6 +1,7 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { encodeDesign } from './share.js';
 import { isLogoValue, isLogoId } from './logo.js';
+import { LOGO_CREST } from './crest.js';
 
 export const QUEUE_KEY = 'avca_lead_queue_v1';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -51,7 +52,7 @@ export async function submitLead(lead, design, mode) {
     wants_demo: Boolean(lead.wantsDemo),
     mode,
     design: encodeDesign(design),
-    logo: design.crest === 3 && isLogoValue(design.logo) && !isLogoId(design.logo) ? design.logo : null,
+    logo: design.crest === LOGO_CREST && isLogoValue(design.logo) && !isLogoId(design.logo) ? design.logo : null,
     user_agent: (globalThis.navigator?.userAgent || '').slice(0, 400),
   };
   if (await post(row) === 'sent') return 'sent';

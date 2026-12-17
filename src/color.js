@@ -35,17 +35,26 @@ export function cssVars({ primary, secondary }) {
   ].join(';');
 }
 
+// Club color pairs modeled on popular D1 programs, this year's Final Four first. Named by color only.
 export const PALETTES = [
-  { id: 'navy-gold', label: 'Navy & Gold', primary: '#0B2545', secondary: '#F2B705' },
-  { id: 'black-red', label: 'Black & Red', primary: '#111114', secondary: '#E10600' },
-  { id: 'royal-white', label: 'Royal & White', primary: '#1D4ED8', secondary: '#FFFFFF' },
-  { id: 'green-gold', label: 'Forest & Gold', primary: '#0F5132', secondary: '#F2C14E' },
-  { id: 'maroon-silver', label: 'Maroon & Silver', primary: '#6D1A36', secondary: '#C0C5CE' },
-  { id: 'black-teal', label: 'Black & Teal', primary: '#0E0E10', secondary: '#14B8A6' },
-  { id: 'purple-gold', label: 'Purple & Gold', primary: '#4B1D8F', secondary: '#F2B705' },
-  { id: 'orange-navy', label: 'Orange & Navy', primary: '#F26B1D', secondary: '#0B2545' },
-  { id: 'red-white', label: 'Red & White', primary: '#C8102E', secondary: '#FFFFFF' },
-  { id: 'columbia-navy', label: 'Columbia & Navy', primary: '#9BCBEB', secondary: '#0B2545' },
+  { id: 'cardinal-black', label: 'Cardinal & Black', primary: '#AD0000', secondary: '#111111' },
+  { id: 'navy-white', label: 'Navy & White', primary: '#041E42', secondary: '#FFFFFF' },
+  { id: 'royal-gold', label: 'Royal & Gold', primary: '#003594', secondary: '#FFB81C' },
+  { id: 'cardinal-white', label: 'Cardinal & White', primary: '#C5050C', secondary: '#FFFFFF' },
+  { id: 'scarlet-cream', label: 'Scarlet & Cream', primary: '#D00000', secondary: '#FDF2D9' },
+  { id: 'royal-white', label: 'Royal & White', primary: '#0033A0', secondary: '#FFFFFF' },
+  { id: 'burnt-orange', label: 'Burnt Orange & White', primary: '#BF5700', secondary: '#FFFFFF' },
+  { id: 'maroon-white', label: 'Maroon & White', primary: '#500000', secondary: '#FFFFFF' },
+  { id: 'orange-blue', label: 'Orange & Blue', primary: '#0021A5', secondary: '#FA4616' },
+  { id: 'red-royal', label: 'Red & Royal', primary: '#C8102E', secondary: '#0033A0' },
+  { id: 'cardinal-gold', label: 'Cardinal & Gold', primary: '#990000', secondary: '#FFC72C' },
+  { id: 'purple-gold', label: 'Purple & Gold', primary: '#461D7C', secondary: '#FDD023' },
+  { id: 'black-gold', label: 'Black & Old Gold', primary: '#111111', secondary: '#CEB888' },
+  { id: 'navy-orange', label: 'Navy & Orange', primary: '#0C2340', secondary: '#E87722' },
+  { id: 'crimson-white', label: 'Crimson & White', primary: '#9E1B32', secondary: '#FFFFFF' },
+  { id: 'carolina-navy', label: 'Carolina & Navy', primary: '#13294B', secondary: '#7BAFD4' },
+  { id: 'green-gold', label: 'Green & Gold', primary: '#154734', secondary: '#FFB81C' },
+  { id: 'garnet-gold', label: 'Garnet & Gold', primary: '#782F40', secondary: '#CEB888' },
+  { id: 'maroon-orange', label: 'Maroon & Orange', primary: '#861F41', secondary: '#E5751F' },
   { id: 'black-volt', label: 'Black & Volt', primary: '#0B0B0F', secondary: '#D4FF00' },
-  { id: 'crimson-cream', label: 'Crimson & Cream', primary: '#9E1B32', secondary: '#F3E9D2' },
 ];

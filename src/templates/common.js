@@ -1,6 +1,6 @@
 import { esc } from '../escape.js';
 import { cssVars } from '../color.js';
-import { crestSVG } from '../crest.js';
+import { crestSVG, LOGO_CREST, isMascot } from '../crest.js';
 import { ASSET_BASE } from '../config.js';
 import { logoSrc } from '../logo.js';
 
@@ -72,11 +72,12 @@ export function ctx(design) {
     sport,
     sportLabel: esc(sport.label),
     sportLower: esc(sport.label.toLowerCase()),
-    crest: (size = '') => (design.crest === 3 && design.logo
+    crest: (size = '') => (design.crest === LOGO_CREST && design.logo
       ? `<span class="crest-wrap logo ${size}"><img src="${esc(logoSrc(design.logo))}" alt="${esc(rawName)} logo"></span>`
       : `<span class="crest-wrap ${size}">${crestSVG(design, design.crest)}</span>`),
     crestAlt: (v, size = '') => `<span class="crest-wrap ${size}">${crestSVG(design, v)}</span>`,
     vars: cssVars(design),
+    credit: isMascot(design.crest) ? `${credit}<span class="credit art">Mascot art: game-icons.net, CC BY 3.0</span>` : credit,
     p: (i) => photo(sport.photos[((i % sport.photos.length) + sport.photos.length) % sport.photos.length]),
     bg: (i) => `background-image:url(${photo(sport.photos[((i % sport.photos.length) + sport.photos.length) % sport.photos.length])})`,
   };

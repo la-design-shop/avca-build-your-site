@@ -8,6 +8,11 @@ const FOCUS = {
   programs: { sel: '[data-zone="programs"]', fill: 0.96 },
 };
 
+/** Next vertical offset for a scrolled page: content moves up as you scroll down, clamped to its ends. */
+export function clampScroll(ty, dy, vh, ch) {
+  return Math.min(0, Math.max(Math.min(0, vh - ch), ty - dy));
+}
+
 function boxIn(el, root) {
   let x = 0; let y = 0; let n = el;
   while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
@@ -15,16 +20,27 @@ function boxIn(el, root) {
 }
 
 /** A scaled live render of a homepage inside `host`, with a zooming camera. */
-export function mountPreview(host) {
+export function mountPreview(host, { scroll = false } = {}) {
   host.classList.add('pv');
-  host.innerHTML = '<div class="pv-vp"><div class="pv-canvas static"></div></div>';
+  host.innerHTML = `<div class="pv-vp"><div class="pv-canvas static"></div></div>${scroll ? '<span class="pv-hint" aria-hidden="true">Scroll to explore</span>' : ''}`;
   const vp = host.querySelector('.pv-vp');
   const canvas = host.querySelector('.pv-canvas');
   let device = 'desktop';
   let zone = 'page';
   let lastKey = '';
+  // Free scroll: the visitor took over the camera. Full-width page, offset `freeY`.
+  let free = false;
+  let freeY = 0;
+  let cur = { s: 1, ty: 0 };
+
+  function applyFree() {
+    const s = vp.clientWidth / WIDTH[device];
+    freeY = clampScroll(freeY, 0, vp.clientHeight, canvas.scrollHeight * s);
+    canvas.style.transform = `translate(0px, ${freeY}px) scale(${s})`;
+  }
 
   function camera() {
+    if (free) { applyFree(); return; }
     const cw = WIDTH[device];
     const vw = vp.clientWidth; const vh = vp.clientHeight;
     if (!vw) return;
@@ -42,6 +58,35 @@ export function mountPreview(host) {
       ty = Math.min(0, Math.max(vh - ch * s, ty));
     }
     canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    cur = { s, ty };
+  }
+
+  function scrollBy(dy) {
+    if (!vp.clientWidth) return;
+    const base = vp.clientWidth / WIDTH[device];
+    if (!free) {
+      // start from whatever the camera was showing, at full-page scale
+      const centerY = (vp.clientHeight / 2 - cur.ty) / cur.s;
+      freeY = vp.clientHeight / 2 - centerY * base;
+      free = true;
+      host.classList.add('free');
+    }
+    freeY = clampScroll(freeY, dy, vp.clientHeight, canvas.scrollHeight * base);
+    applyFree();
+  }
+
+  if (scroll) {
+    vp.addEventListener('wheel', (e) => { e.preventDefault(); scrollBy(e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY); }, { passive: false });
+    let lastY = null;
+    vp.addEventListener('touchstart', (e) => { lastY = e.touches[0].clientY; }, { passive: true });
+    vp.addEventListener('touchmove', (e) => {
+      if (lastY === null) return;
+      e.preventDefault();
+      const y = e.touches[0].clientY;
+      scrollBy(lastY - y);
+      lastY = y;
+    }, { passive: false });
+    vp.addEventListener('touchend', () => { lastY = null; });
   }
 
   let stopAmbient = () => {};
@@ -52,6 +97,7 @@ export function mountPreview(host) {
     el: host,
     canvas,
     render(design, opts = {}) {
+      if ((opts.zone && opts.zone !== zone) || (opts.device && opts.device !== device)) { free = false; host.classList.remove('free'); }
       if (opts.device) device = opts.device;
       if (opts.zone) zone = opts.zone;
       host.dataset.device = device;

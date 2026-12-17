@@ -1,4 +1,4 @@
-import { ctx, wrap, ticker, ICON, slideshow, carousel, socials, credit } from './common.js';
+import { ctx, wrap, ticker, ICON, slideshow, carousel, socials } from './common.js';
 
 /** Showcase: bright, photo-first, multi-program club site with a tabbed crest nav and a deep footer. */
 export function nevada(design) {
@@ -63,6 +63,6 @@ export function nevada(design) {
   <nav class="nv-foot-main"><a>Programs</a><a>Teams</a><a>Calendar</a><a>About</a></nav>
   <nav class="nv-foot-sub"><a>Registration</a><a>Tryouts</a><a>Coaches</a><a>Field status</a><a>Policies</a></nav>
   ${socials('nv-foot-soc')}
-  <div class="nv-foot-bar"><span>Account Login &nbsp;|&nbsp; Contact &nbsp;|&nbsp; Terms &nbsp;|&nbsp; Privacy</span>${credit}</div>
+  <div class="nv-foot-bar"><span>Account Login &nbsp;|&nbsp; Contact &nbsp;|&nbsp; Terms &nbsp;|&nbsp; Privacy</span>${c.credit}</div>
 </footer>`);
 }

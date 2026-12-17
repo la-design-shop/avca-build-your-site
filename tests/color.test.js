@@ -22,8 +22,11 @@ describe('color', () => {
     expect(v).toContain('--on1:#FFFFFF');
     expect(v).toContain('--c2:#F5B700');
   });
-  it('ships 12 readable curated palettes', () => {
-    expect(PALETTES).toHaveLength(12);
+  it('ships 20 readable college-color palettes with unique ids and no school names', () => {
+    expect(PALETTES).toHaveLength(20);
+    expect(new Set(PALETTES.map((p) => p.id)).size).toBe(20);
+    for (const p of PALETTES) expect(p.label).not.toMatch(/Louisville|Penn|Pitt|Wisconsin|Nebraska|Kentucky|Texas|Florida|SMU/);
+    expect(PALETTES.slice(0, 4).map((p) => p.label)).toEqual(['Cardinal & Black', 'Navy & White', 'Royal & Gold', 'Cardinal & White']);
     for (const p of PALETTES) expect(contrast(onColor(p.primary), p.primary)).toBeGreaterThanOrEqual(4.5);
   });
 });

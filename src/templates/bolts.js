@@ -1,4 +1,4 @@
-import { ctx, wrap, ICON, carousel, slideshow, socials, REGIONS, credit } from './common.js';
+import { ctx, wrap, ICON, carousel, slideshow, socials, REGIONS } from './common.js';
 
 // Sample schools for the commit cards: invented names, a monogram tile each.
 const SCHOOLS = [
@@ -105,6 +105,6 @@ export function bolts(design) {
     <div class="ok-fside"><h5>Partnerships</h5><div class="ok-partners">${[1, 2, 3, 4, 5, 6].map((n) => `<span class="spon"><b>Logo</b><small>Partner ${n}</small></span>`).join('')}</div>
       ${socials('ok-soc')}</div>
   </div>
-  <div class="ok-fbar"><span><a>Member login</a><a>Terms</a><a>Waivers</a><a>Back to top</a></span>${credit}</div>
+  <div class="ok-fbar"><span><a>Member login</a><a>Terms</a><a>Waivers</a><a>Back to top</a></span>${c.credit}</div>
 </footer>`);
 }

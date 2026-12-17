@@ -1,4 +1,4 @@
-import { ctx, wrap, ticker, slideshow, socials, REGIONS, credit } from './common.js';
+import { ctx, wrap, ticker, slideshow, socials, REGIONS } from './common.js';
 
 /** Editorial: black-and-white, magazine layout, tilted tickers, photo collage and a social wall. */
 export function tnba(design) {
@@ -67,6 +67,6 @@ export function tnba(design) {
     <div><h5>Connect</h5><p><b>Mailing address:</b> ${c.name}, P.O. Box 1000</p><p><b>Email:</b> info@${c.handle}.com</p></div>
   </div>
   <div class="tn-foot-bar"><span>FAQ &nbsp;•&nbsp; Refunds &nbsp;•&nbsp; Privacy &nbsp;•&nbsp; Contact &nbsp;•&nbsp; Careers</span>${socials()}</div>
-  <div class="tn-foot-legal"><span>&copy; ${c.name}</span>${credit}</div>
+  <div class="tn-foot-legal"><span>&copy; ${c.name}</span>${c.credit}</div>
 </footer>`);
 }

@@ -1,4 +1,5 @@
 import { isLogoValue } from './logo.js';
+import { MARKS, LOGO_CREST } from './crest.js';
 
 export const STYLES = ['nevada', 'bolts', 'fountain', 'tph', 'tnba'];
 export const SPORTS = ['volleyball', 'basketball', 'soccer', 'baseball', 'lacrosse'];
@@ -26,7 +27,7 @@ export function normalizeDesign(obj) {
     sport: SPORTS.includes(o.sport) ? o.sport : DEFAULT_DESIGN.sport,
     primary: HEX.test(o.primary) ? o.primary : DEFAULT_DESIGN.primary,
     secondary: HEX.test(o.secondary) ? o.secondary : DEFAULT_DESIGN.secondary,
-    crest: [0, 1, 2].includes(o.crest) || (o.crest === 3 && isLogoValue(o.logo)) ? o.crest : DEFAULT_DESIGN.crest,
+    crest: (Number.isInteger(o.crest) && o.crest >= 0 && o.crest < MARKS.length) || (o.crest === LOGO_CREST && isLogoValue(o.logo)) ? o.crest : DEFAULT_DESIGN.crest,
     logo: isLogoValue(o.logo) ? o.logo : '',
   };
 }

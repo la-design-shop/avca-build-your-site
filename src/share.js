@@ -1,5 +1,6 @@
 import { normalizeDesign } from './state.js';
 import { isLogoId } from './logo.js';
+import { LOGO_CREST } from './crest.js';
 
 const KEYS = ['style', 'name', 'est', 'sport', 'primary', 'secondary', 'crest'];
 
@@ -20,7 +21,7 @@ function fromB64Url(s) {
 export function encodeDesign(design) {
   const d = normalizeDesign(design);
   const stored = isLogoId(d.logo);
-  const vals = KEYS.map((k) => (k === 'crest' && d.crest === 3 && !stored ? 0 : d[k]));
+  const vals = KEYS.map((k) => (k === 'crest' && d.crest === LOGO_CREST && !stored ? 0 : d[k]));
   if (stored) vals.push(d.logo);
   return toB64Url(JSON.stringify(vals));
 }

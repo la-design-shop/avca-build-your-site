@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { normalizeDesign } from '../src/state.js';
 import { encodeDesign, decodeDesign } from '../src/share.js';
 import { renderHome } from '../src/templates/index.js';
+import { LOGO_CREST } from '../src/crest.js';
 import { STYLES } from '../src/state.js';
 import { fitBox, LOGO_TYPES, logoSrc } from '../src/logo.js';
 import { submitLead } from '../src/leads.js';
@@ -12,30 +13,30 @@ const base = { style: 'nevada', name: 'Lone Star VBC', est: '', sport: 'volleyba
 
 describe('logo in the design', () => {
   it('keeps an uploaded PNG data URL and selects it as the crest', () => {
-    const d = normalizeDesign({ ...base, crest: 3, logo: PNG });
+    const d = normalizeDesign({ ...base, crest: LOGO_CREST, logo: PNG });
     expect(d.logo).toBe(PNG);
-    expect(d.crest).toBe(3);
+    expect(d.crest).toBe(LOGO_CREST);
   });
   it('rejects anything that is not a png/webp data URL or a stored logo id', () => {
     for (const bad of ['javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'https://evil.example/x.png', `data:image/png;base64,${'A'.repeat(400000)}`]) {
-      expect(normalizeDesign({ ...base, crest: 3, logo: bad }).logo).toBe('');
+      expect(normalizeDesign({ ...base, crest: LOGO_CREST, logo: bad }).logo).toBe('');
     }
   });
   it('falls back to crest 0 when "your logo" is picked without a logo', () => {
-    expect(normalizeDesign({ ...base, crest: 3, logo: '' }).crest).toBe(0);
+    expect(normalizeDesign({ ...base, crest: LOGO_CREST, logo: '' }).crest).toBe(0);
   });
   it('accepts a stored logo id', () => {
-    expect(normalizeDesign({ ...base, crest: 3, logo: ID }).logo).toBe(ID);
+    expect(normalizeDesign({ ...base, crest: LOGO_CREST, logo: ID }).logo).toBe(ID);
   });
 });
 
 describe('logo in share links', () => {
   it('carries a stored logo id but never a data URL', () => {
-    expect(decodeDesign(encodeDesign({ ...base, crest: 3, logo: ID })).logo).toBe(ID);
-    const d = decodeDesign(encodeDesign({ ...base, crest: 3, logo: PNG }));
+    expect(decodeDesign(encodeDesign({ ...base, crest: LOGO_CREST, logo: ID })).logo).toBe(ID);
+    const d = decodeDesign(encodeDesign({ ...base, crest: LOGO_CREST, logo: PNG }));
     expect(d.logo).toBe('');
     expect(d.crest).toBe(0);
-    expect(encodeDesign({ ...base, crest: 3, logo: PNG }).length).toBeLessThan(200);
+    expect(encodeDesign({ ...base, crest: LOGO_CREST, logo: PNG }).length).toBeLessThan(200);
   });
   it('still reads links made before logos existed', () => {
     const old = Buffer.from(JSON.stringify(['bolts', 'Lone Star VBC', '', 'volleyball', '#0B3D91', '#F5B700', 1])).toString('base64url');
@@ -46,7 +47,7 @@ describe('logo in share links', () => {
 describe('logo on the homepage', () => {
   it('replaces the crest with the uploaded logo in every style', () => {
     for (const style of STYLES) {
-      const html = renderHome({ ...base, style, crest: 3, logo: PNG });
+      const html = renderHome({ ...base, style, crest: LOGO_CREST, logo: PNG });
       expect(html).toContain(`<img src="${PNG}"`);
       expect(html).toContain('alt="Lone Star VBC logo"');
     }
@@ -71,7 +72,7 @@ describe('logo with the lead', () => {
   it('sends the logo in the lead row without keepalive when the body is large', async () => {
     const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 201 });
     const big = `data:image/png;base64,${'A'.repeat(90000)}`;
-    await submitLead({ name: 'Pat', club: 'Lone Star VBC', email: 'pat@x.org' }, { ...base, crest: 3, logo: big }, 'phone');
+    await submitLead({ name: 'Pat', club: 'Lone Star VBC', email: 'pat@x.org' }, { ...base, crest: LOGO_CREST, logo: big }, 'phone');
     const [, init] = f.mock.calls.find(([u]) => String(u).includes('/rest/v1/leads'));
     expect(JSON.parse(init.body).logo).toBe(big);
     expect(init.keepalive).toBe(false);
