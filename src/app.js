@@ -100,8 +100,8 @@ function renderPanel(step) {
       + `<div class="styles">${STYLES.map((s) => `<button type="button" class="style-card" data-style="${s}" aria-pressed="${d.style === s}"><div class="thumb"></div><div><b>${TEMPLATE_META[s].label}</b><small>${TEMPLATE_META[s].blurb}</small></div></button>`).join('')}</div>`;
   } else if (step === 'name') {
     html = stepHeader(step, 'Put your name on it', 'Watch it land on your homepage as you type.')
-      + `<label class="field"><span>Club name</span><input id="f-name" maxlength="48" autocomplete="organization" placeholder="Lone Star Volleyball Club" value="${esc(d.name)}"></label>`
-      + `<label class="field"><span>Your Est. line (optional)</span><input id="f-est" maxlength="24" placeholder="Est. 2009" value="${esc(d.est)}"><small>A founding year or a short motto. It shows up in your hero.</small></label>`;
+      + `<label class="field"><span>Club name</span><input id="f-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="48" autocomplete="organization" placeholder="Lone Star Volleyball Club" value="${esc(d.name)}"></label>`
+      + `<label class="field"><span>Your Est. line (optional)</span><input id="f-est" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="24" placeholder="Est. 2009" value="${esc(d.est)}"><small>A founding year or a short motto. It shows up in your hero.</small></label>`;
   } else if (step === 'colors') {
     html = stepHeader(step, 'Your club colors', 'Classic college pairs, or dial in your exact colors.')
       + `<div class="palettes">${PALETTES.map((p) => `<button type="button" class="pal" data-pal="${p.id}" aria-label="${p.label}" title="${p.label}" aria-pressed="${p.primary === d.primary && p.secondary === d.secondary}"><i style="background:${p.primary}"></i><em style="background:${p.secondary}"></em></button>`).join('')}</div>`
