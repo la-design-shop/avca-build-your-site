@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; }
 .swatch input[type=text] { width: 100%; min-width: 0; background: none; border: 0; color: #fff; font: 700 18px var(--la-font-body); text-transform: uppercase; }
 .swatch label { font-size: 12px; color: var(--muted); display: block; }
 
-/* crest + sport pickers */
+/* crest picker */
 .crests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .crests.one { grid-template-columns: minmax(0, 220px); }
 .crest-btn > span { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.7); }
@@ -84,12 +84,9 @@ button { font: inherit; color: inherit; }
 .art-credit { font-size: 11px; color: rgba(255,255,255,.45); }
 .logo-err { min-height: 1.2em; margin-top: 10px; color: #ff8a80; font-size: 14px; }
 #panel.drop .crests { outline: 2px dashed var(--la-lime); outline-offset: 8px; border-radius: 16px; }
-.crest-btn, .sport-btn { border: 2px solid var(--line); border-radius: 16px; background: #111; padding: 16px; cursor: pointer; display: grid; place-items: center; gap: 8px; }
+.crest-btn { border: 2px solid var(--line); border-radius: 16px; background: #111; padding: 16px; cursor: pointer; display: grid; place-items: center; gap: 8px; }
 .crest-btn svg { width: 100%; max-width: 120px; height: auto; }
-.crest-btn[aria-pressed="true"], .sport-btn[aria-pressed="true"] { border-color: var(--la-lime); background: #142010; }
-.sports { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.sport-btn { grid-template-columns: 54px 1fr; justify-items: start; min-height: 84px; font-family: var(--la-font-heading); font-weight: 700; font-size: 20px; }
-.sport-btn svg { width: 46px; height: 46px; }
+.crest-btn[aria-pressed="true"] { border-color: var(--la-lime); background: #142010; }
 
 /* ---------- Buttons ---------- */
 .btn { min-height: 64px; padding: 0 28px; border-radius: var(--la-radius-button); border: 0; cursor: pointer; font-family: var(--la-font-heading); font-weight: 700; font-size: 20px; letter-spacing: .005em; transition: transform .15s, filter .15s, opacity .2s; }
@@ -136,7 +133,7 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .attract-copy { position: relative; padding: 70px 60px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
 .attract-copy .la-logo { width: 190px; margin-bottom: 30px; }
 .eyebrow { margin: 0; font-family: var(--la-font-heading); font-weight: 700; color: var(--la-lime); font-size: 18px; }
-.attract h1 { margin: 0; font-family: var(--la-font-heading); font-weight: 700; font-size: clamp(46px, 4.2vw, 82px); line-height: 1; letter-spacing: -.02em; }
+.attract-copy h1 { margin: 0; font-family: var(--la-font-heading); font-weight: 700; font-size: clamp(46px, 4.2vw, 82px); line-height: 1; letter-spacing: -.02em; }
 .lede { margin: 0; font-size: 22px; color: var(--muted); max-width: 520px; line-height: 1.35; }
 .attract .btn.xl { align-self: flex-start; margin-top: 10px; animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 50% { box-shadow: 0 10px 50px rgba(110,202,63,.55); } }
@@ -196,7 +193,7 @@ body > .site-toast { position: fixed; bottom: 88px; }
 .mode-phone .attract { position: fixed; grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; }
 .mode-phone .attract-copy { padding: 34px 22px 10px; gap: 14px; }
 .mode-phone .attract-copy .la-logo { width: 140px; margin-bottom: 8px; }
-.mode-phone .attract h1 { font-size: 40px; } .mode-phone .lede { font-size: 18px; }
+.mode-phone .attract-copy h1 { font-size: 40px; } .mode-phone .lede { font-size: 18px; }
 .mode-phone .attract .btn.xl { min-height: 64px; font-size: 20px; width: 100%; }
 .mode-phone .attract-stage { padding: 10px 18px 24px; min-height: 360px; }
 .mode-phone .attract-cap { right: 22px; bottom: 30px; font-size: 13px; }

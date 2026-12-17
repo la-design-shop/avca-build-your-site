@@ -12,18 +12,10 @@ export function initials(name) {
 /** Picked when a visitor uploads their own logo. Kept apart from the library indexes. */
 export const LOGO_CREST = 99;
 
-// Simple sport glyphs drawn in a 24x24 box, stroked with currentColor.
+// Volleyball glyph drawn in a 24x24 box, stroked with currentColor.
 const GLYPHS = {
   volleyball: '<circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M3.6 9c4 0 7 1.5 8.4 3M20.4 9c-3 1-6 3-7.5 7M7 19.5c1-3 3-5.5 5-7.5"/>',
-  basketball: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',
-  soccer: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.2 2.3-1.2 3.7h-4l-1.2-3.7z M12 8V3.5M15.2 10.3l4.3-1.4M14 14l2.7 3.6M10 14l-2.7 3.6M8.8 10.3L4.5 8.9"/>',
-  baseball: '<circle cx="12" cy="12" r="9"/><path d="M7 4.8c2 2 2.5 4.6 2 7.2-.5 2.6-1.4 4.6-2.8 6.4M17 4.8c-2 2-2.5 4.6-2 7.2.5 2.6 1.4 4.6 2.8 6.4"/>',
-  lacrosse: '<path d="M5 20l9-9"/><path d="M14 11c-1.5-2.5-.5-6 2-7s5 1 4.5 3.5S16.5 12.5 14 11z"/>',
-  football: '<ellipse cx="12" cy="12" rx="9.5" ry="6" transform="rotate(-35 12 12)"/><path d="M9.5 14.5l5-5M10.5 11.5l2 2M12 10l2 2M9 13l2 2"/>',
 };
-
-/** Standalone sport glyph for pickers. */
-export const sportIcon = (sport) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[sport] || GLYPHS.volleyball}</svg>`;
 
 const VARSITY = "Graduate, 'Alfa Slab One', 'Archivo Black', Georgia, serif";
 const WIDE = "Archivo, 'Archivo Black', 'Arial Black', sans-serif";
@@ -45,8 +37,8 @@ function paints(design) {
     full: esc(name.toUpperCase().slice(0, 30)),
     ring: esc(((t) => (t.length <= 24 ? t : words.slice(0, 2).join(' ').toUpperCase().slice(0, 24)))(words.join(' ').toUpperCase())),
     year: year ? `EST. ${year}` : '',
-    glyph: GLYPHS[design.sport] || GLYPHS.volleyball,
-    sport: esc(String(design.sport || 'volleyball').toUpperCase()),
+    glyph: GLYPHS.volleyball,
+    sport: 'VOLLEYBALL',
   };
 }
 

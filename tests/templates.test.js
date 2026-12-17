@@ -42,9 +42,11 @@ describe('templates', () => {
     const all = STYLES.map((s) => renderHome({ ...base, style: s })).join(' ');
     expect(all).not.toMatch(/Nevada|Bolts|Fountain City|TPH|TNBA|Basketball Academy/);
   });
-  it('uses the sport photo set', () => {
-    expect(renderHome({ ...base, sport: 'soccer' })).toContain('/photos/sc-');
-    expect(renderHome({ ...base, sport: 'volleyball' })).toContain('/photos/vb-');
+  it('always builds a volleyball site, whatever sport a link carries', () => {
+    const html = renderHome({ ...base, sport: 'soccer' });
+    expect(html).toContain('/photos/vb-');
+    expect(html).not.toContain('/photos/sc-');
+    expect(html).not.toMatch(/soccer|basketball|lacrosse|baseball/i);
   });
 });
 

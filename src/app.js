@@ -3,12 +3,11 @@ import { mountPreview } from './preview.js';
 import { showToast } from './toast.js';
 import { ROLES, SIZES, PLATFORMS, WEBSITES, TIMINGS } from './leads.js';
 import { renderHome, TEMPLATE_META } from './templates/index.js';
-import { SPORT_INFO } from './templates/common.js';
 import { PALETTES } from './color.js';
-import { crestSVG, sportIcon, MARKS, MARK_GROUPS, LOGO_CREST } from './crest.js';
+import { crestSVG, MARKS, MARK_GROUPS, LOGO_CREST } from './crest.js';
 import { processLogo, LOGO_TYPES } from './logo.js';
 import { esc } from './escape.js';
-import { STYLES, SPORTS } from './state.js';
+import { STYLES } from './state.js';
 import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
 
@@ -18,8 +17,8 @@ const mode = getMode(location.search, window.innerWidth, location.hash);
 app.classList.add(`mode-${mode}`);
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('no-motion');
 
-const BUILD = ['style', 'name', 'colors', 'crest', 'sport'];
-const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'Next: sport', sport: 'See my site' };
+const BUILD = ['style', 'name', 'colors', 'crest'];
+const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'See my site' };
 const SAMPLES = [
   { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
   { style: 'nevada', name: 'Lone Star VBC', est: 'Est. 2009', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: 6 },
@@ -89,7 +88,7 @@ async function takeLogo(file) {
 
 function stepHeader(step, title, sub) {
   const n = BUILD.indexOf(step) + 1;
-  return `<div class="step-no"><b aria-hidden="true">0${n}</b><span>Step ${n} of 5</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
+  return `<div class="step-no"><b aria-hidden="true">0${n}</b><span>Step ${n} of ${BUILD.length}</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
 }
 
 function renderPanel(step) {
@@ -111,9 +110,6 @@ function renderPanel(step) {
     crestTab = tabFor(d);
     html = stepHeader(step, 'Your crest', 'Pick a mark in your colors. Your real logo goes in when we build the site.')
       + `<div id="crest-body">${crestBody(d)}</div><input type="file" id="f-logo" accept="${LOGO_TYPES.join(',')}" hidden>`;
-  } else if (step === 'sport') {
-    html = stepHeader(step, 'Your sport', 'We fill the site with programs that fit it.')
-      + `<div class="sports">${SPORTS.map((s) => `<button type="button" class="sport-btn" data-sport="${s}" aria-pressed="${d.sport === s}">${sportIcon(s)}<span>${SPORT_INFO[s].label}</span></button>`).join('')}</div>`;
   }
   panel.innerHTML = `<div class="panel">${html}</div>`;
   if (step === 'style') {
@@ -133,7 +129,6 @@ function syncPanel(step) {
   panel.querySelectorAll('[data-style]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === d.style)));
   panel.querySelectorAll('[data-pal]').forEach((b) => { const p = PALETTES.find((x) => x.id === b.dataset.pal); b.setAttribute('aria-pressed', String(p.primary === d.primary && p.secondary === d.secondary)); });
   panel.querySelectorAll('[data-crest]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.crest) === d.crest)));
-  panel.querySelectorAll('[data-sport]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sport === d.sport)));
   panel.querySelectorAll('[data-color]').forEach((i) => { if (document.activeElement !== i) i.value = d[i.dataset.color]; });
   panel.querySelectorAll('[data-hex]').forEach((i) => { if (document.activeElement !== i) i.value = d[i.dataset.hex]; });
   if (step === 'crest') {
@@ -437,7 +432,6 @@ $('#panel').addEventListener('click', (e) => {
   if ('logoPick' in t.dataset) { $('#f-logo').click(); return; }
   if (t.dataset.ctab) { crestTab = t.dataset.ctab; renderCrestBody(); return; }
   if (t.dataset.crest) flow.set({ crest: Number(t.dataset.crest) });
-  if (t.dataset.sport) flow.set({ sport: t.dataset.sport });
 });
 $('#panel').addEventListener('input', (e) => {
   const t = e.target;

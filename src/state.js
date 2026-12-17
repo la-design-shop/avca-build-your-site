@@ -2,7 +2,7 @@ import { isLogoValue } from './logo.js';
 import { MARKS, LOGO_CREST } from './crest.js';
 
 export const STYLES = ['fountain', 'nevada', 'bolts', 'tph', 'tnba'];
-export const SPORTS = ['volleyball', 'basketball', 'soccer', 'baseball', 'lacrosse'];
+export const SPORTS = ['volleyball'];
 
 export const DEFAULT_DESIGN = Object.freeze({
   style: 'fountain',

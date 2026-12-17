@@ -5,7 +5,7 @@ import { ASSET_BASE } from '../config.js';
 import { logoSrc } from '../logo.js';
 
 /*
- * Per-sport content. `programs` drive the main program tiles, `more` fills larger grids,
+ * Volleyball content (the customizer is volleyball-only). `programs` drive the main program tiles, `more` fills larger grids,
  * `camps` the camps & clinics row, `news` the news cards. Photos cycle when a grid needs more.
  */
 export const SPORT_INFO = {
@@ -16,38 +16,6 @@ export const SPORT_INFO = {
     more: ['Private Lessons', 'Tryouts', 'Rec League', 'Tournaments', 'Strength & Speed', 'College Recruiting'],
     camps: ['Skills Clinics', 'Pre-Tryouts', 'Summer Camps', 'School Programs'],
     news: ['Tryout dates are set for next season', 'Our 16s qualified for nationals', 'Beach registration opens this week'],
-  },
-  basketball: {
-    label: 'Basketball',
-    photos: ['bb-practice'],
-    programs: ['Travel Teams', 'Skills Academy', 'Leagues', 'Summer Camps'],
-    more: ['Private Training', 'Tryouts', 'Rec League', 'Tournaments', 'Shooting Lab', 'College Recruiting'],
-    camps: ['Skills Clinics', 'Pre-Tryouts', 'Summer Camps', 'School Programs'],
-    news: ['Tryout dates are set for next season', 'Our 15U team won the spring classic', 'Summer camp registration is open'],
-  },
-  soccer: {
-    label: 'Soccer',
-    photos: ['sc-action', 'sc-team'],
-    programs: ['Competitive', 'Recreational', 'Academy', 'Summer Camps'],
-    more: ['Goalkeeper Training', 'Tryouts', 'Futsal', 'Tournaments', 'Speed & Agility', 'College ID'],
-    camps: ['ID Clinics', 'Pre-Tryouts', 'Summer Camps', 'School Programs'],
-    news: ['Tryout dates are set for next season', 'Our U14 girls won the state cup', 'Fall rec registration is open'],
-  },
-  baseball: {
-    label: 'Baseball',
-    photos: ['base-action'],
-    programs: ['Travel Teams', 'Showcases', 'Lessons', 'Summer Camps'],
-    more: ['Pitching Lab', 'Tryouts', 'Rec League', 'Tournaments', 'Strength & Speed', 'College Recruiting'],
-    camps: ['Hitting Clinics', 'Pre-Tryouts', 'Summer Camps', 'Catcher Camp'],
-    news: ['Tryout dates are set for next season', 'Our 14U team took the regional title', 'Winter lessons are open'],
-  },
-  lacrosse: {
-    label: 'Lacrosse',
-    photos: ['lax-action'],
-    programs: ['Club Teams', 'Box League', 'Clinics', 'Summer Camps'],
-    more: ['Goalie Training', 'Tryouts', 'Rec League', 'Tournaments', 'Faceoff Lab', 'College Recruiting'],
-    camps: ['Skills Clinics', 'Pre-Tryouts', 'Summer Camps', 'School Programs'],
-    news: ['Tryout dates are set for next season', 'Our 2029s went 5-0 at the fall classic', 'Box league registration is open'],
   },
 };
 

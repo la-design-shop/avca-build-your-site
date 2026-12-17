@@ -1,6 +1,6 @@
 import { DEFAULT_DESIGN, normalizeDesign } from './state.js';
 
-export const STEPS = ['attract', 'style', 'name', 'colors', 'crest', 'sport', 'reveal', 'lead', 'done'];
+export const STEPS = ['attract', 'style', 'name', 'colors', 'crest', 'reveal', 'lead', 'done'];
 
 /** Which part of the preview each step zooms to (Nike By You "camera"). */
 export const CAMERA = {
@@ -9,7 +9,6 @@ export const CAMERA = {
   name: { zone: 'hero' },
   colors: { zone: 'page' },
   crest: { zone: 'nav' },
-  sport: { zone: 'programs' },
   reveal: { zone: 'page' },
   lead: { zone: 'page' },
   done: { zone: 'page' },

@@ -21,10 +21,10 @@ describe('normalizeDesign', () => {
   });
   it('keeps valid values', () => {
     const d = normalizeDesign({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
-    expect(d).toMatchObject({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
+    expect(d).toMatchObject({ style: 'tnba', sport: 'volleyball', primary: '#112233', crest: 2 });
   });
-  it('exposes five styles and the sports list', () => {
+  it('exposes five styles and only volleyball', () => {
     expect(STYLES).toEqual(['fountain', 'nevada', 'bolts', 'tph', 'tnba']);
-    expect(SPORTS).toContain('volleyball');
+    expect(SPORTS).toEqual(['volleyball']);
   });
 });

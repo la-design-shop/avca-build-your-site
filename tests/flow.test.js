@@ -4,7 +4,7 @@ import { DEFAULT_DESIGN } from '../src/state.js';
 
 describe('flow', () => {
   it('follows the Nike order: style first, then make it yours', () => {
-    expect(STEPS).toEqual(['attract', 'style', 'name', 'colors', 'crest', 'sport', 'reveal', 'lead', 'done']);
+    expect(STEPS).toEqual(['attract', 'style', 'name', 'colors', 'crest', 'reveal', 'lead', 'done']);
   });
   it('moves from attract to style to name', () => {
     const f = createFlow();
@@ -31,14 +31,14 @@ describe('flow', () => {
   });
   it('notifies listeners on every change', () => {
     const spy = vi.fn(); const f = createFlow(spy);
-    f.next(); f.set({ sport: 'soccer' });
+    f.next(); f.set({ name: 'Club' });
     expect(spy).toHaveBeenCalledTimes(2);
   });
   it('points the camera at the part being edited', () => {
     expect(CAMERA.name.zone).toBe('hero');
     expect(CAMERA.crest.zone).toBe('nav');
     expect(CAMERA.colors.zone).toBe('page');
-    expect(CAMERA.sport.zone).toBe('programs');
+    expect(CAMERA.sport).toBeUndefined();
   });
   it('picks booth or phone mode', () => {
     expect(getMode('?mode=booth', 390)).toBe('booth');
