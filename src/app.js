@@ -11,6 +11,7 @@ import { STYLES } from './state.js';
 import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
 import { armFullscreen } from './fullscreen.js';
+import { paletteSwatch } from './swatch.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -105,7 +106,7 @@ function renderPanel(step) {
       + `<label class="field"><span>Your Est. line (optional)</span><input id="f-est" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="24" placeholder="Est. 2009" value="${esc(d.est)}"><small>A founding year or a short motto. It shows up in your hero.</small></label>`;
   } else if (step === 'colors') {
     html = stepHeader(step, 'Your club colors', 'Classic college pairs, or dial in your exact colors.')
-      + `<div class="palettes">${PALETTES.map((p) => `<button type="button" class="pal" data-pal="${p.id}" aria-label="${p.label}" title="${p.label}" aria-pressed="${p.primary === d.primary && p.secondary === d.secondary}"><i style="background:${p.primary}"></i><em style="background:${p.secondary}"></em></button>`).join('')}</div>`
+      + `<div class="palettes">${PALETTES.map((p) => paletteSwatch(p, d)).join('')}</div>`
       + `<div class="custom">${['primary', 'secondary'].map((k) => `<div class="swatch"><input type="color" data-color="${k}" value="${d[k]}" aria-label="${k} color"><div><label>${k === 'primary' ? 'Main color' : 'Accent color'}</label><input type="text" data-hex="${k}" value="${d[k]}" maxlength="7" spellcheck="false"></div></div>`).join('')}</div>`;
   } else if (step === 'crest') {
     crestTab = tabFor(d);
