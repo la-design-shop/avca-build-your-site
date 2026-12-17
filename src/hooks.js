@@ -6,10 +6,12 @@ import { connectSheet } from './sheet-transport.js';
 if (typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function') connectSheet(window.claude);
 import { shareUrl, qrSVG } from './view.js';
 import { startIdleReset, startKioskHealth } from './kiosk.js';
+import { prepareLogo } from './logo.js';
 
 export const hooks = {
   validate: validateLead,
   submit: submitLead,
+  prepareLogo: (design) => prepareLogo(design),
   submitDetails,
   shareUrl: (design) => shareUrl(design),
   qr: (text) => qrSVG(text),

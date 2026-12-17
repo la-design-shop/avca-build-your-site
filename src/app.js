@@ -275,6 +275,9 @@ function showLead() {
     if (!v.ok) { $('#lead-err').textContent = Object.values(v.errors)[0]; return; }
     const btn = $('#lead-send');
     btn.disabled = true; btn.textContent = 'Sending';
+    // store their own logo first (4 s max) so the take-home link shows it; the lead goes out either way
+    const ready = await hooks.prepareLogo(flow.design);
+    if (ready.logo !== flow.design.logo) flow.set({ logo: ready.logo });
     const result = await hooks.submit(flow.lead, flow.design, mode, mode === 'booth' ? 'full' : 'contact');
     app.dataset.saved = result;
     if (mode === 'booth') flow.next(); else showDetails();

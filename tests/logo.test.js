@@ -78,3 +78,33 @@ describe('logo with the lead', () => {
     expect(init.keepalive).toBe(false);
   });
 });
+
+import { prepareLogo } from '../src/logo.js';
+import { LOGO_CREST } from '../src/crest.js';
+describe('prepareLogo (logo rides on the take-home link)', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const d = { style: 'nevada', name: 'Lone Star VBC', est: '', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: LOGO_CREST, logo: png };
+  it('stores an uploaded logo and swaps in its id', async () => {
+    const store = async (url, id) => id;
+    const out = await prepareLogo(d, store);
+    expect(out.logo).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  });
+  it('keeps the design as is when storing fails, so the lead still goes out', async () => {
+    const out = await prepareLogo(d, async () => null);
+    expect(out.logo).toBe(png);
+  });
+  it('gives up after the time limit instead of holding the visitor', async () => {
+    vi.useFakeTimers();
+    const p = prepareLogo(d, () => new Promise(() => {}), 4000);
+    vi.advanceTimersByTime(4001);
+    const out = await p;
+    expect(out.logo).toBe(png);
+    vi.useRealTimers();
+  });
+  it('does nothing when the logo is not the chosen mark', async () => {
+    const store = vi.fn(async (u, id) => id);
+    const out = await prepareLogo({ ...d, crest: 3 }, store);
+    expect(store).not.toHaveBeenCalled();
+    expect(out.crest).toBe(3);
+  });
+});

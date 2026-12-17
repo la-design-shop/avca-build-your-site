@@ -1,4 +1,5 @@
 import { SUPABASE_URL, SUPABASE_KEY, LOGO_PUBLIC } from './config.js';
+import { LOGO_CREST } from './crest.js';
 
 export const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif'];
 export const MAX_INPUT_BYTES = 10 * 1024 * 1024;
@@ -90,3 +91,21 @@ export async function storeLogo(dataUrl, id) {
     return null;
   }
 }
+
+/**
+ * Before a lead goes out: if the visitor's own logo is the chosen mark, store it publicly and swap its id
+ * into the design, so the take-home link shows their logo. Never blocks the lead: on failure or after
+ * `timeoutMs` the design comes back unchanged (the link then shows the Shield).
+ */
+export async function prepareLogo(design, store = storeLogo, timeoutMs = 4000) {
+  if (design.crest !== LOGO_CREST || !isLogoValue(design.logo) || isLogoId(design.logo)) return design;
+  const id = newId();
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); });
+  const stored = await Promise.race([Promise.resolve().then(() => store(design.logo, id)).catch(() => null), timeout]);
+  clearTimeout(timer);
+  return stored === id ? { ...design, logo: id } : design;
+}
+
+const newId = () => (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }));

@@ -51,3 +51,12 @@ describe('lead rows', () => {
     expect(f).not.toHaveBeenCalled();
   });
 });
+
+import { buildRow } from '../src/leads.js';
+describe('lead logo field', () => {
+  it('sends the stored logo id once the logo is saved, so the lead still records it', () => {
+    const id = '0b1e6a3c-2f4d-4a5b-9c6d-7e8f9a0b1c2d';
+    const row = buildRow({ name: 'Pat', email: 'p@x.org' }, { ...design, crest: 99, logo: id }, 'booth', 'full');
+    expect(row.logo).toBe(id);
+  });
+});

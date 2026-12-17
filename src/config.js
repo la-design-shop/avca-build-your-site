@@ -2,6 +2,6 @@
 export const SUPABASE_URL = 'https://tyrsqusxjgqfqelrrmqg.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_FHJLX1yCZNDC1uaymHDQEQ_UXb_2VRt';
 // Photos ship beside the page (photos/*.webp) in both builds.
-// Uploaded logos ride along on take-home links only once the storage policy in supabase/003_logo_uploads.sql is applied.
-export const LOGO_PUBLIC = false;
+// Uploaded logos are stored in the public avca bucket (supabase/003_logo_uploads.sql) so take-home links show them.
+export const LOGO_PUBLIC = true;
 export const ASSET_BASE = '.';

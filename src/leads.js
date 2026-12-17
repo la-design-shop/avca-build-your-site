@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { encodeDesign } from './share.js';
-import { isLogoValue, isLogoId } from './logo.js';
+import { isLogoValue } from './logo.js';
 import { LOGO_CREST, MARKS } from './crest.js';
 import { TEMPLATE_META } from './templates/index.js';
 
@@ -77,7 +77,7 @@ async function post(row) {
   }
 }
 
-function buildRow(lead, design, mode, stage, ids) {
+export function buildRow(lead, design, mode, stage, ids = {}) {
   return {
     client_id: ids.clientId,
     name: String(lead.name || '').trim().slice(0, 120),
@@ -93,7 +93,7 @@ function buildRow(lead, design, mode, stage, ids) {
     stage,
     lead_ref: ids.ref || null,
     design: encodeDesign(design),
-    logo: design.crest === LOGO_CREST && isLogoValue(design.logo) && !isLogoId(design.logo) ? design.logo : null,
+    logo: design.crest === LOGO_CREST && isLogoValue(design.logo) ? design.logo : null, // data URL, or the stored logo's id
     user_agent: (globalThis.navigator?.userAgent || '').slice(0, 400),
   };
 }
