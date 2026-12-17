@@ -1,4 +1,4 @@
-import { ASSET_BASE, SUPABASE_URL, SUPABASE_KEY, LOGO_PUBLIC } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, LOGO_PUBLIC } from './config.js';
 
 export const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif'];
 export const MAX_INPUT_BYTES = 10 * 1024 * 1024;
@@ -10,7 +10,7 @@ const LOGO_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const isLogoId = (v) => typeof v === 'string' && LOGO_ID.test(v);
 export const isLogoValue = (v) => typeof v === 'string' && (isLogoId(v) || (v.length <= MAX_DATA_URL && DATA_URL.test(v)));
 
-export const logoSrc = (v) => (isLogoId(v) ? `${ASSET_BASE}/logos/${v}.png` : v);
+export const logoSrc = (v) => (isLogoId(v) ? `${SUPABASE_URL}/storage/v1/object/public/avca/logos/${v}.png` : v);
 
 /** Scale (w, h) to fit inside a max x max box. Never upscales. */
 export function fitBox(w, h, max) {

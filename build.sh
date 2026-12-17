@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the static site.
-#   bash build.sh            -> dist/           public site (Vercel): photos from Supabase storage, leads to Supabase
+#   bash build.sh            -> dist/           public site (Vercel): photos shipped as files, leads to Supabase
 #   TARGET=artifact bash build.sh -> dist-artifact/  hosted test build (Claude artifact): photos shipped as files,
 #                                                   leads to the Google Sheet through the viewer's connector
 set -euo pipefail
@@ -11,8 +11,6 @@ if [ "$TARGET" = "artifact" ]; then
   rm -rf .build-artifact && mkdir .build-artifact
   SRC=.build-artifact/src
   cp -r src "$SRC"
-  # photos ship beside the page
-  sed -i "s#^export const ASSET_BASE = .*#export const ASSET_BASE = '.';#" "$SRC/config.js"
 fi
 rm -rf "$OUT" && mkdir -p "$OUT/assets/brand"
 npx esbuild "$SRC/app.js" "$SRC/view-main.js" --bundle --splitting --chunk-names=chunk-[hash] --format=esm --minify --outdir="$OUT" --log-level=warning
@@ -27,14 +25,11 @@ s = re.sub(r'\s*<link rel="stylesheet" href="/css/[^"]+">', '', s)
 s = s.replace('</head>', '<link rel="stylesheet" href="styles.css">\n</head>', 1)
 s = s.replace('/src/app.js', 'app.js').replace('/src/view-main.js', 'view-main.js')
 if target == 'artifact' and p == 'index.html':
-    s = s.replace('</title>', '</title>\n<meta name="claude:search" content="A clickable test build of the LeagueApps Design Shop booth customizer. Pick a club website style, add a name, colors, a mark and a sport, then scroll the finished site and send it. Booth and phone flows, with leads saved to a Google Sheet.">', 1)
+    s = s.replace('</title>', '</title>\n<meta name="claude:search" content="A clickable test build of the LeagueApps Design Shop booth customizer. Pick a club website style, add a name, colors and a mark, then scroll the finished site and send it. Booth and phone flows, with leads saved to a Google Sheet.">', 1)
 open(out + '/' + p, 'w').write(s)
 PY
 done
 cp assets/brand/*.svg "$OUT/assets/brand/"
 mkdir -p "$OUT/assets/fonts" && cp assets/fonts/*.woff2 "$OUT/assets/fonts/"
-if [ "$TARGET" = "artifact" ]; then
-  mkdir -p "$OUT/photos" && cp upload/photos/*.webp "$OUT/photos/"
-else
-  cp vercel.json "$OUT/"
-fi
+mkdir -p "$OUT/photos" && cp upload/photos/*.webp "$OUT/photos/"
+
