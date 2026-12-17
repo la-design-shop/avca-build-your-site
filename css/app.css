@@ -117,6 +117,13 @@ button { font: inherit; color: inherit; }
 .pv[data-device="phone"] .pv-vp { border-radius: 38px; border: 10px solid #1f1f1f; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .pv.swap .pv-canvas { animation: swapIn .5s ease; }
 .pv.free .pv-canvas { transition: none; }
+.pv.live .pv-canvas { pointer-events: auto; }
+.pv.live .pv-canvas :is(a, button, [data-go], [data-show], nav > b) { cursor: pointer; }
+.reveal-canvas :is(a, button, [data-go], [data-show], nav > b) { cursor: pointer; }
+.site-toast { position: absolute; z-index: 20; left: 50%; bottom: 24px; max-width: min(92%, 440px); margin: 0; padding: 12px 18px; border-radius: 14px; background: #0b0b0b; color: #fff; border: 1px solid var(--la-lime); box-shadow: 0 12px 30px rgba(0,0,0,.45); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.site-toast.show { opacity: 1; transform: translate(-50%, 0); }
+body > .site-toast { position: fixed; bottom: 88px; }
+.mode-phone .site-toast { font-size: 13px; padding: 10px 14px; bottom: 14px; }
 .pv-hint { position: absolute; right: 16px; bottom: 16px; padding: 7px 12px; border-radius: 99px; background: rgba(0,0,0,.72); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; transition: opacity .3s; }
 .pv.free .pv-hint { opacity: 0; }
 .mode-phone .pv-hint { right: 10px; bottom: 10px; font-size: 11px; padding: 5px 9px; }

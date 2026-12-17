@@ -1,5 +1,6 @@
 import { renderHome } from './templates/index.js';
-import { startAmbient } from './motion.js';
+import { startAmbient, armEntrances, wireInteractions } from './motion.js';
+import { showToast } from './toast.js';
 
 const WIDTH = { desktop: 1440, phone: 390 };
 const FOCUS = {
@@ -22,7 +23,8 @@ function boxIn(el, root) {
 /** A scaled live render of a homepage inside `host`, with a zooming camera. */
 export function mountPreview(host, { scroll = false } = {}) {
   host.classList.add('pv');
-  host.innerHTML = `<div class="pv-vp"><div class="pv-canvas static"></div></div>${scroll ? '<span class="pv-hint" aria-hidden="true">Scroll to explore</span>' : ''}`;
+  host.innerHTML = `<div class="pv-vp"><div class="pv-canvas${scroll ? '' : ' static'}"></div></div>${scroll ? '<span class="pv-hint" aria-hidden="true">Scroll to explore</span>' : ''}`;
+  if (scroll) host.classList.add('live');
   const vp = host.querySelector('.pv-vp');
   const canvas = host.querySelector('.pv-canvas');
   let device = 'desktop';
@@ -90,6 +92,10 @@ export function mountPreview(host, { scroll = false } = {}) {
   }
 
   let stopAmbient = () => {};
+  let stopEntrances = () => {};
+  let fresh = false;
+  // the example behaves like a real site: dots and arrows work, links show a friendly note
+  if (scroll) wireInteractions(canvas, (msg) => showToast(host, msg));
   const ro = new ResizeObserver(camera);
   ro.observe(vp);
 
@@ -106,13 +112,18 @@ export function mountPreview(host, { scroll = false } = {}) {
       const key = `${device}|${html}`;
       if (key !== lastKey) {
         const styleChanged = !lastKey.includes(`tpl-${design.style}`);
-        stopAmbient();
+        stopAmbient(); stopEntrances();
         canvas.innerHTML = html;
         stopAmbient = startAmbient(canvas);
+        fresh = true;
         if (styleChanged && lastKey) { host.classList.remove('swap'); void host.offsetWidth; host.classList.add('swap'); }
         lastKey = key;
       }
-      requestAnimationFrame(camera);
+      requestAnimationFrame(() => {
+        camera();
+        // arm after the camera has placed the page, so what is on screen shows without a flash
+        if (fresh && scroll) { fresh = false; stopEntrances = armEntrances(canvas, vp); }
+      });
     },
     focus(z) { zone = z; camera(); },
     get device() { return device; },

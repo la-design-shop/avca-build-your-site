@@ -1,5 +1,6 @@
 import { createFlow, getMode, CAMERA } from './flow.js';
 import { mountPreview } from './preview.js';
+import { showToast } from './toast.js';
 import { renderHome, TEMPLATE_META } from './templates/index.js';
 import { SPORT_INFO } from './templates/common.js';
 import { PALETTES } from './color.js';
@@ -7,7 +8,7 @@ import { crestSVG, sportIcon, MARKS, MARK_GROUPS, LOGO_CREST } from './crest.js'
 import { processLogo, LOGO_TYPES } from './logo.js';
 import { esc } from './escape.js';
 import { STYLES, SPORTS } from './state.js';
-import { animateIn } from './motion.js';
+import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -20,9 +21,9 @@ const BUILD = ['style', 'name', 'colors', 'crest', 'sport'];
 const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'Next: sport', sport: 'See my site' };
 const PLATFORMS = ['LeagueApps', 'SportsEngine', 'TeamSnap', 'PlayMetrics', 'Other', 'None yet'];
 const SAMPLES = [
+  { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
   { style: 'nevada', name: 'Lone Star VBC', est: 'Est. 2009', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: 6 },
   { style: 'bolts', name: 'Harbor City Elite', est: 'Est. 1998', sport: 'volleyball', primary: '#5AAEE0', secondary: '#0E1B2A', crest: 10 },
-  { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
   { style: 'tph', name: 'Summit Volleyball Academy', est: 'Est. 2011', sport: 'volleyball', primary: '#4B1D8F', secondary: '#F2B705', crest: 11 },
   { style: 'tnba', name: 'Westside 18s', est: 'Est. 2005', sport: 'volleyball', primary: '#F26B1D', secondary: '#0B2545', crest: 9 },
 ];
@@ -186,6 +187,7 @@ function showReveal() {
   fit();
   stopReveal();
   const stopAnim = animateIn(canvas, scroller);
+  const unwire = wireInteractions(canvas, (msg) => showToast(box, msg));
   // slow guided scroll through the page, like a showcase reel
   let raf = 0; let alive = true;
   const halt = () => { alive = false; cancelAnimationFrame(raf); };
@@ -204,7 +206,7 @@ function showReveal() {
   };
   if (!document.body.classList.contains('no-motion')) raf = requestAnimationFrame(step);
   window.addEventListener('resize', fit);
-  stopReveal = () => { halt(); stopAnim(); window.removeEventListener('resize', fit); };
+  stopReveal = () => { halt(); stopAnim(); unwire(); window.removeEventListener('resize', fit); };
 }
 
 function hideReveal() { stopReveal(); $('#reveal').hidden = true; }

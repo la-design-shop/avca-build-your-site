@@ -60,8 +60,8 @@ export function bolts(design) {
       <p>${c.name} develops ${c.sportLower} players through honest coaching, real competition and a club that shows up for every family. We measure success by who our players become, on the court and off it.</p>
       <a class="ok-arrowbtn c1">About the club<i>${ICON.arrow}</i></a>
     </div>
-    <div class="ok-mphoto" data-anim="fade">${slideshow(c, [4, 9, 7], 'ok-mshow')}<span class="ok-arrows"><b class="l">${ICON.left}</b><b class="r">${ICON.right}</b></span></div>
-    <div class="ok-thumbs">${[4, 9, 7].map((p, i) => `<span class="${i === 0 ? 'on' : ''}" style="${c.bg(p)}"></span>`).join('')}<i data-anim="draw"></i></div>
+    <div class="ok-mphoto" data-anim="fade">${slideshow(c, [4, 9, 7], 'ok-mshow')}<span class="ok-arrows"><b class="l" data-go="prev" aria-label="Previous photo">${ICON.left}</b><b class="r" data-go="next" aria-label="Next photo">${ICON.right}</b></span></div>
+    <div class="ok-thumbs">${[4, 9, 7].map((p, i) => `<span class="${i === 0 ? 'on' : ''}" data-show="${i}" style="${c.bg(p)}"></span>`).join('')}<i data-anim="draw"></i></div>
   </div>
 </section>
 <section class="ok-alumni">

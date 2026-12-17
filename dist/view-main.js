@@ -1,1 +1,1 @@
-import{v as e,z as n}from"./chunk-TVP7GEAP.js";var o=document.getElementById("view"),t=()=>{o.innerHTML=n(location.hash),e(o)};t();window.addEventListener("hashchange",t);
+import{C as i,v as o,w as n,y as r}from"./chunk-QZDVJBLG.js";var e=document.getElementById("view"),s=()=>{},a=()=>{s(),e.innerHTML=i(location.hash),o(e);let t=e.querySelector(".vw-site");t&&(s=n(t,m=>r(document.body,m)))};a();window.addEventListener("hashchange",a);

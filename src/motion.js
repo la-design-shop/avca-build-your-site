@@ -25,16 +25,34 @@ function countUp(el) {
   requestAnimationFrame(tick);
 }
 
+/** Thumbnails ([data-show]) near a slideshow follow the slide that is showing. */
+function syncThumbs(el, k) {
+  let n = el.parentElement;
+  for (let up = 0; n && up < 4; up += 1, n = n.parentElement) {
+    const thumbs = n.querySelectorAll('[data-show]');
+    if (thumbs.length) { thumbs.forEach((t) => t.classList.toggle('on', Number(t.dataset.show) === k)); return; }
+  }
+}
+
+/** Gives a slideshow show/step controls (used by its timer and by arrows and thumbnails). */
+function controlSlideshow(el) {
+  if (el._show) return el;
+  const slides = [...el.children].filter((c) => c.tagName === 'I');
+  el._show = (i) => {
+    if (!slides.length) return;
+    const k = ((i % slides.length) + slides.length) % slides.length;
+    slides.forEach((sl, n) => sl.classList.toggle('on', n === k));
+    syncThumbs(el, k);
+  };
+  el._step = (dir) => el._show(Math.max(0, slides.findIndex((sl) => sl.classList.contains('on'))) + dir);
+  return el;
+}
+
 /** Cross-fades the <i> slides inside a [data-anim="slideshow"] element. */
 function runSlideshow(el) {
-  const slides = [...el.children].filter((c) => c.tagName === 'I');
-  if (slides.length < 2) return () => {};
-  let k = Math.max(0, slides.findIndex((s) => s.classList.contains('on')));
-  const id = setInterval(() => {
-    slides[k].classList.remove('on');
-    k = (k + 1) % slides.length;
-    slides[k].classList.add('on');
-  }, Number(el.dataset.every || 5000));
+  controlSlideshow(el);
+  if ([...el.children].filter((c) => c.tagName === 'I').length < 2) return () => {};
+  const id = setInterval(() => el._step(1), Number(el.dataset.every || 5000));
   return () => clearInterval(id);
 }
 
@@ -53,6 +71,7 @@ function runCarousel(el) {
     trk.style.transform = `translateX(${-(100 / perNow()) * i}%)`;
     dots.forEach((d, n) => d.classList.toggle('on', n === i % Math.max(1, dots.length)));
   };
+  el._go = go;
   el.dataset.i = '0';
   if (trk.children.length < 2) return () => {};
   const id = setInterval(() => {
@@ -64,6 +83,7 @@ function runCarousel(el) {
 
 /** Ambient motion that runs while editing and on the reveal: photo zoom, tickers, slideshows, carousels. */
 export function startAmbient(root) {
+  root.querySelectorAll('[data-anim="slideshow"]').forEach(controlSlideshow);
   if (reduced()) return () => {};
   root.querySelectorAll('[data-anim="kenburns"],[data-anim="ticker"],[data-anim="vticker"]').forEach((el) => el.classList.add('is-in'));
   const stops = [
@@ -104,4 +124,76 @@ export function animateIn(root, scrollRoot = null) {
   void root.offsetHeight;
   els.forEach((el) => io.observe(el));
   return () => { io.disconnect(); stopAmbient(); };
+}
+
+/** What a visitor sees when they tap a link or button that would leave the example site. */
+export const LEAVE_MESSAGE = 'This goes live on your real site. Keep scrolling to explore.';
+
+/** The nearest ancestor (up to a few levels) that holds a slideshow or carousel. */
+function nearestShow(el, stop) {
+  for (let n = el.parentElement; n && n !== stop.parentElement; n = n.parentElement) {
+    const s = n.querySelector('[data-anim="slideshow"],[data-anim="carousel"]');
+    if (s) return s;
+  }
+  return null;
+}
+
+/**
+ * Makes an example site feel real without leaving it: carousel dots, slideshow arrows and
+ * thumbnails work; any other link or button calls onLeave(LEAVE_MESSAGE) and stays put.
+ */
+export function wireInteractions(root, onLeave) {
+  const onClick = (e) => {
+    const t = e.target.closest('[data-go],[data-show],[data-anim="carousel"] > nav > b,a,button');
+    if (!t || !root.contains(t)) return;
+    e.preventDefault();
+    if (t.matches('[data-anim="carousel"] > nav > b')) {
+      const car = t.closest('[data-anim="carousel"]');
+      if (!car._go) runCarousel(car)();
+      car._go([...car.querySelectorAll('nav > b')].indexOf(t));
+      return;
+    }
+    if (t.dataset.go || t.dataset.show !== undefined) {
+      const s = nearestShow(t, root);
+      if (s && s.dataset.anim === 'slideshow') {
+        controlSlideshow(s);
+        if (t.dataset.go) s._step(t.dataset.go === 'prev' ? -1 : 1); else s._show(Number(t.dataset.show));
+      } else if (s && s._go) {
+        const i = Number(s.dataset.i || 0) + (t.dataset.go === 'prev' ? -1 : 1);
+        s._go(Math.max(0, i));
+      }
+      return;
+    }
+    onLeave(LEAVE_MESSAGE);
+  };
+  root.addEventListener('click', onClick);
+  return () => root.removeEventListener('click', onClick);
+}
+
+/**
+ * Entrance animations inside a scrolling preview. Anything already in view shows at once
+ * (so re-renders while typing don't flash); the rest animates in as it scrolls into view.
+ */
+export function armEntrances(root, scrollRoot) {
+  const els = [...root.querySelectorAll('[data-anim]')].filter((el) => ENTRANCE.includes(el.dataset.anim));
+  if (reduced() || typeof IntersectionObserver !== 'function') { els.forEach((el) => el.classList.add('is-in')); return () => {}; }
+  const box = scrollRoot.getBoundingClientRect();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      if (e.target.dataset.anim === 'count') countUp(e.target);
+      io.unobserve(e.target);
+    });
+  }, { root: scrollRoot, threshold: 0.12 });
+  let lastParent = null; let n = 0;
+  els.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > box.top && r.top < box.bottom && r.height > 0) { el.classList.add('is-in'); return; }
+    if (el.parentElement !== lastParent) { lastParent = el.parentElement; n = 0; }
+    el.style.setProperty('--d', `${Math.min(n, 6) * 90}ms`); n += 1;
+    if (el.dataset.anim === 'count') el.textContent = '0' + (el.dataset.suffix || '');
+    io.observe(el);
+  });
+  return () => io.disconnect();
 }

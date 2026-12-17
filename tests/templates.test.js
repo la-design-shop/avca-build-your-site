@@ -38,7 +38,7 @@ describe('templates', () => {
     });
   }
   it('names styles generically, never after a live client', () => {
-    expect(STYLES.map((s) => TEMPLATE_META[s].label)).toEqual(['Showcase', 'Elite', 'Classic', 'Academy', 'Editorial']);
+    expect(STYLES.map((s) => TEMPLATE_META[s].label)).toEqual(['Classic', 'Showcase', 'Elite', 'Academy', 'Editorial']);
     const all = STYLES.map((s) => renderHome({ ...base, style: s })).join(' ');
     expect(all).not.toMatch(/Nevada|Bolts|Fountain City|TPH|TNBA|Basketball Academy/);
   });

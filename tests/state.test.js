@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_DESIGN, STYLES, SPORTS, normalizeDesign } from '../src/state.js';
 
+describe('starting point', () => {
+  it('starts every visitor on the Classic style', () => {
+    expect(DEFAULT_DESIGN.style).toBe('fountain');
+    expect(STYLES[0]).toBe('fountain');
+  });
+});
+
 describe('normalizeDesign', () => {
   it('falls back to defaults for unknown style and bad colors', () => {
     const d = normalizeDesign({ style: 'x', primary: 'red' });
@@ -17,7 +24,7 @@ describe('normalizeDesign', () => {
     expect(d).toMatchObject({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
   });
   it('exposes five styles and the sports list', () => {
-    expect(STYLES).toEqual(['nevada', 'bolts', 'fountain', 'tph', 'tnba']);
+    expect(STYLES).toEqual(['fountain', 'nevada', 'bolts', 'tph', 'tnba']);
     expect(SPORTS).toContain('volleyball');
   });
 });

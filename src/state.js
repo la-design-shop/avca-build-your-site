@@ -1,11 +1,11 @@
 import { isLogoValue } from './logo.js';
 import { MARKS, LOGO_CREST } from './crest.js';
 
-export const STYLES = ['nevada', 'bolts', 'fountain', 'tph', 'tnba'];
+export const STYLES = ['fountain', 'nevada', 'bolts', 'tph', 'tnba'];
 export const SPORTS = ['volleyball', 'basketball', 'soccer', 'baseball', 'lacrosse'];
 
 export const DEFAULT_DESIGN = Object.freeze({
-  style: 'nevada',
+  style: 'fountain',
   name: '',
   est: '',
   sport: 'volleyball',
