@@ -47,3 +47,31 @@ describe('templates', () => {
     expect(renderHome({ ...base, sport: 'volleyball' })).toContain('/photos/vb-');
   });
 });
+
+describe('elite style follows the Oakwood layout', () => {
+  const html = renderHome({ ...base, style: 'bolts' });
+  it('has a floating nav card with an announcement bar and join/login buttons', () => {
+    expect(html).toMatch(/class="ok-nav"[\s\S]*class="ok-announce"/);
+    expect(html).toMatch(/ok-join[\s\S]*ok-login/);
+  });
+  it('has program tabs over edge-to-edge program cards', () => {
+    expect(html).toMatch(/class="ok-tabs"/);
+    expect((html.match(/class="ok-prog(?: alt)?"/g) || []).length).toBe(4);
+  });
+  it('has the mission card with a slideshow, thumbnails and arrows', () => {
+    const mission = html.slice(html.indexOf('ok-mission'), html.indexOf('ok-alumni'));
+    for (const part of ['data-anim="slideshow"', 'ok-thumbs', 'ok-arrows']) expect(mission).toContain(part);
+  });
+  it('lists commits and professional legacy cards', () => {
+    expect((html.match(/class="ok-commit\b/g) || []).length).toBe(12);
+  });
+  it('has a stories carousel, store tiles, social wall tabs and a club hashtag', () => {
+    expect(html).toMatch(/ok-stories[\s\S]*data-anim="carousel"/);
+    expect((html.match(/class="hz ok-tile\b/g) || []).length).toBe(2);
+    expect(html).toMatch(/ok-tabs-soc/);
+    expect(html).toContain('#WeAre<span>Lone</span>');
+  });
+  it('keeps middle dots out of the copy', () => {
+    expect(html).not.toMatch(/·|•/);
+  });
+});

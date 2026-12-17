@@ -9,7 +9,7 @@ const RENDER = { nevada, bolts, fountain, tph, tnba };
 
 export const TEMPLATE_META = {
   nevada: { label: 'Showcase', blurb: 'Bright and photo-first, built for clubs with lots of programs' },
-  bolts: { label: 'Elite', blurb: 'Dark and bold, made for big numbers and big results' },
+  bolts: { label: 'Elite', blurb: 'Clean and athletic, built around programs, commits and alumni' },
   fountain: { label: 'Classic', blurb: 'Traditional club feel with your crest front and center' },
   tph: { label: 'Academy', blurb: 'Wide type and your mission up front' },
   tnba: { label: 'Editorial', blurb: 'Black and white, magazine-style, all attitude' },
