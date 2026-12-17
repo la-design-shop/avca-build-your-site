@@ -41,10 +41,11 @@ describe('flow', () => {
     expect(CAMERA.sport).toBeUndefined();
   });
   it('picks booth or phone mode', () => {
-    expect(getMode('?mode=booth', 390)).toBe('booth');
+    expect(getMode('?mode=booth', 390)).toBe('phone'); // a phone that opens the kiosk link still gets the phone flow
     expect(getMode('', 390)).toBe('phone');
     expect(getMode('', 1920)).toBe('booth');
     expect(getMode('', 1920, '#phone')).toBe('phone');
-    expect(getMode('', 390, '#booth')).toBe('booth');
+    expect(getMode('', 390, '#booth')).toBe('phone');
+    expect(getMode('?mode=booth', 1080)).toBe('booth');
   });
 });

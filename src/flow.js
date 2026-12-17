@@ -39,6 +39,8 @@ export function createFlow(onChange = () => {}) {
 }
 
 export function getMode(search = '', width = 1920, hash = '') {
+  // Phones always get the phone flow: the booth layout needs a big screen.
+  if (width < 700) return 'phone';
   // #phone / #booth also pick the mode, for hosts that pass only a plain #name (the hosted test build)
   const h = String(hash).replace('#', '');
   if (h === 'booth' || h === 'phone') return h;

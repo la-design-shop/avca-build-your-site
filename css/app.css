@@ -211,6 +211,31 @@ input { caret-color: var(--la-lime); }
 .app:not(.mode-phone) .swatch label { font-size: 14px; }
 .app:not(.mode-phone) .device button { font-size: 15px; }
 
+/* ---------- Attract: fit any kiosk screen (short landscape panels scale by height; portrait stacks) ---------- */
+.app:not(.mode-phone) .attract-copy { padding: clamp(24px, 5.5vh, 70px) clamp(32px, 3.4vw, 60px); gap: clamp(10px, 2vh, 22px); min-height: 0; }
+.app:not(.mode-phone) .attract-copy .la-logo { width: clamp(130px, 17vh, 190px); margin-bottom: clamp(4px, 2.2vh, 30px); }
+.app:not(.mode-phone) .eyebrow { font-size: clamp(15px, 1.8vh, 18px); }
+.app:not(.mode-phone) .attract-copy h1 { font-size: clamp(34px, min(4.2vw, 7.4vh), 82px); }
+.app:not(.mode-phone) .lede { font-size: clamp(16px, 2.1vh, 22px); }
+.app:not(.mode-phone) .attract-qr { margin: clamp(4px, 1.2vh, 14px) 0 clamp(2px, .6vh, 6px); }
+.app:not(.mode-phone) .attract-qr .qr { width: clamp(140px, 22vh, 240px); height: clamp(140px, 22vh, 240px); padding: clamp(8px, 1.1vh, 12px); }
+.app:not(.mode-phone) .attract .btn.xl { min-height: clamp(56px, 8vh, 84px); font-size: clamp(19px, 2.4vh, 26px); margin-top: clamp(2px, 1vh, 10px); }
+.app:not(.mode-phone) .attract-stage { padding: clamp(24px, 5.5vh, 60px) clamp(24px, 3vw, 60px) clamp(48px, 7.5vh, 80px) 0; min-height: 0; }
+.app:not(.mode-phone) .attract-cap { bottom: clamp(16px, 3vh, 34px); }
+.app:not(.mode-phone) .reveal-bar { flex-wrap: wrap; row-gap: 10px; padding: clamp(10px, 1.6vh, 14px) clamp(16px, 2vw, 24px); }
+.app:not(.mode-phone) .reveal-bar p { min-width: 12em; font-size: clamp(16px, 1.5vw, 22px); }
+.app:not(.mode-phone) .reveal-bar .btn { min-height: clamp(46px, 6.4vh, 56px); font-size: clamp(15px, 1.3vw, 18px); padding: 0 clamp(16px, 1.6vw, 28px); white-space: nowrap; }
+@media (orientation: portrait) {
+  .app:not(.mode-phone) .attract { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .app:not(.mode-phone) .attract-copy { padding: clamp(32px, 4vh, 70px) clamp(32px, 6vw, 72px) 0; }
+  .app:not(.mode-phone) .attract-copy h1 { font-size: clamp(44px, 7.6vw, 104px); }
+  .app:not(.mode-phone) .lede { font-size: clamp(18px, 2.6vw, 28px); max-width: 32ch; }
+  .app:not(.mode-phone) .attract-qr .qr { width: clamp(180px, 26vw, 320px); height: clamp(180px, 26vw, 320px); }
+  .app:not(.mode-phone) .attract-qr p { font-size: clamp(18px, 2.4vw, 26px); }
+  .app:not(.mode-phone) .attract-stage { padding: clamp(20px, 2.5vh, 40px) clamp(32px, 6vw, 72px) clamp(48px, 5vh, 80px); }
+  .app:not(.mode-phone) .attract-cap { right: clamp(32px, 6vw, 72px); }
+}
+
 /* ---------- Phone mode ---------- */
 .app.mode-phone { position: static; display: flex; flex-direction: column; min-height: 100%; overflow: visible; }
 .mode-phone .stage { order: -1; }
