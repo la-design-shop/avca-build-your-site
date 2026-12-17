@@ -136,5 +136,5 @@
   .tp-stories { padding: 44px 18px; } .tp-stories-head { grid-template-columns: 1fr; gap: 10px; } .tp-stories-head h2 { font-size: 34px; }
   .tp-story { grid-template-columns: 1fr; } .tp-story > div { height: 180px; } .tp-story h3 { padding: 18px 18px 8px; } .tp-story p { padding: 0 18px 18px; }
   .tp-cta { height: 480px; }
-  .tp-foot { padding: 20px 14px; } .tp-foot-in { grid-template-columns: 1fr; } .tp-foot-main { border: 0; } .tp-hash { font-size: 22px; } .tp-foot-bar { flex-direction: column; gap: 8px; }
+  .tp-foot { padding: 20px 14px; } .tp-foot-in { grid-template-columns: minmax(0, 1fr); } .tp-foot-main { border: 0; } .tp-hash { font-size: 18px; } .tp-foot-top { flex-wrap: wrap; gap: 10px; padding: 16px; } .tp-foot-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 18px 16px; } .tp-foot-spon > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tp-map { width: 100%; } .tp-foot-bar { flex-direction: column; gap: 8px; }
 }

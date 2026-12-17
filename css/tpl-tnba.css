@@ -129,6 +129,6 @@
   .tn-est { font-size: 36px; } .tn-vt > div { font-size: 34px; }
   .tn-camp-grid { grid-template-columns: 1fr 1fr; } .tn-camp { height: 200px; } .tn-camp span { font-size: 26px; }
   .tn-feat { grid-template-columns: 1fr; grid-template-rows: 300px 200px 200px; padding: 0 18px 50px 28px; } .tn-ft.big { grid-row: auto; } .tn-ft h3 { font-size: 36px; }
-  .tn-social { grid-template-columns: 1fr; padding: 50px 18px 50px 28px; }
+  .tn-social { grid-template-columns: 1fr; padding: 50px 18px 50px 28px; } .tn-post b { font-size: 17px; padding: 8px; }
   .tn-foot { padding: 30px 18px 16px; } .tn-foot-cols { grid-template-columns: 1fr 1fr; } .tn-foot-bar { flex-direction: column; gap: 10px; align-items: flex-start; }
 }
