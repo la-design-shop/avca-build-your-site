@@ -50,7 +50,7 @@ export const SPORT_INFO = {
   },
 };
 
-export const REGIONS = ['North', 'South', 'East', 'West', 'Central', 'Metro', 'Lakeside', 'Riverside', 'Valley', 'Coastal'];
+export const REGIONS = ['North', 'South', 'East', 'West', 'Central', 'Metro', 'Lakeside', 'Riverside', 'Valley', 'Coastal', 'Summit', 'Harbor'];
 
 export const photo = (name) => `${ASSET_BASE}/photos/${name}.webp`;
 
