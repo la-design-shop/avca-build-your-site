@@ -1,5 +1,6 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import { encodeDesign } from './share.js';
+import { isLogoValue, isLogoId } from './logo.js';
 
 export const QUEUE_KEY = 'avca_lead_queue_v1';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -25,11 +26,12 @@ const uuid = () => (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID()
 /** POST one row. Returns 'sent' | 'retry'. */
 async function post(row) {
   try {
+    const body = JSON.stringify(row);
     const res = await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify(row),
-      keepalive: true,
+      body,
+      keepalive: body.length < 60000, // browsers cap keepalive bodies at 64 KB; a logo can push past that
     });
     if (res.ok || res.status === 409) return 'sent'; // 409: this client_id is already stored
     return 'retry';
@@ -49,6 +51,7 @@ export async function submitLead(lead, design, mode) {
     wants_demo: Boolean(lead.wantsDemo),
     mode,
     design: encodeDesign(design),
+    logo: design.crest === 3 && isLogoValue(design.logo) && !isLogoId(design.logo) ? design.logo : null,
     user_agent: (globalThis.navigator?.userAgent || '').slice(0, 400),
   };
   if (await post(row) === 'sent') return 'sent';

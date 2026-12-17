@@ -5,7 +5,7 @@ const full = { style: 'bolts', name: 'Lone Star VBC', est: 'Est. 2009', sport: '
 
 describe('share link', () => {
   it('round-trips a full design', () => {
-    expect(decodeDesign(encodeDesign(full))).toEqual(full);
+    expect(decodeDesign(encodeDesign(full))).toEqual({ ...full, logo: '' });
   });
   it('round-trips non-ASCII names', () => {
     const d = { ...full, name: 'Águilas Voleibol' };

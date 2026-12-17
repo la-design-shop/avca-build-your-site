@@ -65,7 +65,19 @@ button { font: inherit; color: inherit; }
 .swatch label { font-size: 12px; color: var(--muted); display: block; }
 
 /* crest + sport pickers */
-.crests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.crests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.logo-slot { position: relative; display: grid; }
+.logo-btn { color: var(--la-lime); text-align: center; border-style: dashed; }
+.crest-btn.logo-btn.has { border-style: solid; background: #fff; padding: 14px; }
+.crest-btn.logo-btn.has[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--la-lime); }
+.logo-btn.has img { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: contain; }
+.logo-btn.busy { cursor: progress; opacity: .7; }
+.logo-cta { display: grid; gap: 2px; color: #fff; }
+.logo-cta b { font-size: 15px; line-height: 1.15; }
+.logo-cta small { font-size: 12px; color: rgba(255,255,255,.6); }
+.logo-swap { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); padding: 4px 12px; border: 0; border-radius: 99px; background: var(--la-lime); color: #0a0a0a; font: 700 12px/1.4 inherit; cursor: pointer; }
+.logo-err { min-height: 1.2em; margin-top: 18px; color: #ff8a80; font-size: 14px; }
+#panel.drop .crests { outline: 2px dashed var(--la-lime); outline-offset: 8px; border-radius: 16px; }
 .crest-btn, .sport-btn { border: 2px solid var(--line); border-radius: 16px; background: #111; padding: 16px; cursor: pointer; display: grid; place-items: center; gap: 8px; }
 .crest-btn svg { width: 100%; max-width: 120px; height: auto; }
 .crest-btn[aria-pressed="true"], .sport-btn[aria-pressed="true"] { border-color: var(--la-lime); background: #142010; }
@@ -181,3 +193,8 @@ button { font: inherit; color: inherit; }
 .mode-phone .sheet-card h2 { font-size: 32px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.mode-phone .crests { grid-template-columns: repeat(3, 1fr); row-gap: 22px; }
+.mode-phone .crests > :first-child { grid-column: 1 / -1; }
+.mode-phone .logo-btn:not(.has) { grid-auto-flow: column; justify-content: center; gap: 14px; padding: 14px; text-align: left; }
+.mode-phone .logo-slot .logo-btn.has { grid-auto-flow: column; justify-content: center; padding: 10px; }
+.mode-phone .logo-btn.has img { width: 72px; }

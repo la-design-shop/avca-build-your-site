@@ -1,4 +1,5 @@
 import { normalizeDesign } from './state.js';
+import { isLogoId } from './logo.js';
 
 const KEYS = ['style', 'name', 'est', 'sport', 'primary', 'secondary', 'crest'];
 
@@ -15,17 +16,22 @@ function fromB64Url(s) {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
+// A stored logo id rides on the link as an 8th value. A session-only data URL never does: the crest stands in.
 export function encodeDesign(design) {
   const d = normalizeDesign(design);
-  return toB64Url(JSON.stringify(KEYS.map((k) => d[k])));
+  const stored = isLogoId(d.logo);
+  const vals = KEYS.map((k) => (k === 'crest' && d.crest === 3 && !stored ? 0 : d[k]));
+  if (stored) vals.push(d.logo);
+  return toB64Url(JSON.stringify(vals));
 }
 
 export function decodeDesign(str) {
   if (!str || typeof str !== 'string') return null;
   try {
     const arr = JSON.parse(fromB64Url(str));
-    if (!Array.isArray(arr) || arr.length !== KEYS.length) return null;
-    return normalizeDesign(Object.fromEntries(KEYS.map((k, i) => [k, arr[i]])));
+    if (!Array.isArray(arr) || (arr.length !== KEYS.length && arr.length !== KEYS.length + 1)) return null;
+    const logo = arr.length > KEYS.length && isLogoId(arr[KEYS.length]) ? arr[KEYS.length] : '';
+    return normalizeDesign({ ...Object.fromEntries(KEYS.map((k, i) => [k, arr[i]])), logo });
   } catch {
     return null;
   }

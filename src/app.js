@@ -4,6 +4,7 @@ import { renderHome, TEMPLATE_META } from './templates/index.js';
 import { SPORT_INFO } from './templates/common.js';
 import { PALETTES } from './color.js';
 import { crestSVG, sportIcon } from './crest.js';
+import { processLogo, LOGO_TYPES } from './logo.js';
 import { esc } from './escape.js';
 import { STYLES, SPORTS } from './state.js';
 import { animateIn } from './motion.js';
@@ -38,6 +39,37 @@ const flow = createFlow(update);
 const slug = (n) => (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourclub';
 
 /* ---------------- panels ---------------- */
+const UPLOAD_ICON = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
+let logoBusy = false;
+
+function logoTile(d) {
+  if (logoBusy) return '<button type="button" class="crest-btn logo-btn busy" data-logo-pick aria-busy="true"><span class="logo-cta"><b>Reading your logo</b></span></button>';
+  if (!d.logo) return `<button type="button" class="crest-btn logo-btn" data-logo-pick aria-label="Upload your logo">${UPLOAD_ICON}<span class="logo-cta"><b>Upload your logo</b><small>PNG, JPG or SVG</small></span></button>`;
+  return `<div class="logo-slot"><button type="button" class="crest-btn logo-btn has" data-crest="3" aria-pressed="${d.crest === 3}" aria-label="Your logo"><img src="${d.logo}" alt=""></button><button type="button" class="logo-swap" data-logo-pick>Replace</button></div>`;
+}
+
+const LOGO_ERRORS = {
+  type: "That file type won't work here. Try a PNG, JPG or SVG.",
+  size: 'That file is too big. Try one under 10 MB.',
+  read: "We couldn't read that file. Try another one.",
+};
+
+async function takeLogo(file) {
+  if (!file || logoBusy) return;
+  const err = $('#logo-err');
+  if (err) err.textContent = '';
+  logoBusy = true; syncPanel(flow.step);
+  try {
+    const logo = await processLogo(file);
+    logoBusy = false;
+    flow.set({ logo, crest: 3 });
+  } catch (e) {
+    logoBusy = false; syncPanel(flow.step);
+    const box = $('#logo-err');
+    if (box) box.textContent = LOGO_ERRORS[e.message] || LOGO_ERRORS.read;
+  }
+}
+
 function stepHeader(step, title, sub) {
   const n = BUILD.indexOf(step) + 1;
   return `<div class="step-no"><b>0${n}</b><span>of 05</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
@@ -59,8 +91,9 @@ function renderPanel(step) {
       + `<div class="palettes">${PALETTES.map((p) => `<button type="button" class="pal" data-pal="${p.id}" aria-label="${p.label}" aria-pressed="${p.primary === d.primary && p.secondary === d.secondary}"><i style="background:${p.primary}"></i><em style="background:${p.secondary}"></em></button>`).join('')}</div>`
       + `<div class="custom">${['primary', 'secondary'].map((k) => `<div class="swatch"><input type="color" data-color="${k}" value="${d[k]}" aria-label="${k} color"><div><label>${k === 'primary' ? 'Main color' : 'Accent color'}</label><input type="text" data-hex="${k}" value="${d[k]}" maxlength="7" spellcheck="false"></div></div>`).join('')}</div>`;
   } else if (step === 'crest') {
-    html = stepHeader(step, 'Pick a crest', "We start with your initials. Your real logo goes in when we build the site.")
-      + `<div class="crests">${[0, 1, 2].map((v) => `<button type="button" class="crest-btn" data-crest="${v}" aria-pressed="${d.crest === v}" aria-label="Crest ${v + 1}">${crestSVG(d, v)}</button>`).join('')}</div>`;
+    html = stepHeader(step, 'Your crest', mode === 'booth' ? 'Upload your logo, drop it here, or start with a crest built from your initials.' : 'Upload your logo, or start with a crest built from your initials.')
+      + `<div class="crests">${logoTile(d)}${[0, 1, 2].map((v) => `<button type="button" class="crest-btn" data-crest="${v}" aria-pressed="${d.crest === v}" aria-label="Crest ${v + 1}">${crestSVG(d, v)}</button>`).join('')}</div>`
+      + `<input type="file" id="f-logo" accept="${LOGO_TYPES.join(',')}" hidden><p class="logo-err" id="logo-err" role="alert"></p>`;
   } else if (step === 'sport') {
     html = stepHeader(step, 'Your sport', 'We fill the site with programs that fit it.')
       + `<div class="sports">${SPORTS.map((s) => `<button type="button" class="sport-btn" data-sport="${s}" aria-pressed="${d.sport === s}">${sportIcon(s)}<span>${SPORT_INFO[s].label}</span></button>`).join('')}</div>`;
@@ -86,7 +119,11 @@ function syncPanel(step) {
   panel.querySelectorAll('[data-sport]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sport === d.sport)));
   panel.querySelectorAll('[data-color]').forEach((i) => { if (document.activeElement !== i) i.value = d[i.dataset.color]; });
   panel.querySelectorAll('[data-hex]').forEach((i) => { if (document.activeElement !== i) i.value = d[i.dataset.hex]; });
-  if (step === 'crest') panel.querySelectorAll('[data-crest]').forEach((b) => { b.innerHTML = crestSVG(d, Number(b.dataset.crest)); });
+  if (step === 'crest') {
+    panel.querySelectorAll('[data-crest]').forEach((b) => { if (b.dataset.crest !== '3') b.innerHTML = crestSVG(d, Number(b.dataset.crest)); });
+    const slot = panel.querySelector('.logo-slot, .logo-btn:not(.has)');
+    if (slot) slot.outerHTML = logoTile(d);
+  }
 }
 
 /* ---------------- attract ---------------- */
@@ -257,6 +294,7 @@ $('#panel').addEventListener('click', (e) => {
   if (!t) return;
   if (t.dataset.style) flow.set({ style: t.dataset.style });
   if (t.dataset.pal) { const p = PALETTES.find((x) => x.id === t.dataset.pal); flow.set({ primary: p.primary, secondary: p.secondary }); }
+  if ('logoPick' in t.dataset) { $('#f-logo').click(); return; }
   if (t.dataset.crest) flow.set({ crest: Number(t.dataset.crest) });
   if (t.dataset.sport) flow.set({ sport: t.dataset.sport });
 });
@@ -266,6 +304,25 @@ $('#panel').addEventListener('input', (e) => {
   if (t.id === 'f-est') flow.set({ est: t.value });
   if (t.dataset.color) flow.set({ [t.dataset.color]: t.value.toUpperCase() });
   if (t.dataset.hex && /^#[0-9a-f]{6}$/i.test(t.value)) flow.set({ [t.dataset.hex]: t.value.toUpperCase() });
+});
+$('#panel').addEventListener('change', (e) => {
+  if (e.target.id !== 'f-logo') return;
+  takeLogo(e.target.files && e.target.files[0]);
+  e.target.value = '';
+});
+// Booth laptop: drop a logo file anywhere on the panel, or paste one copied from the club's site.
+$('#panel').addEventListener('dragover', (e) => { if (flow.step === 'crest') { e.preventDefault(); $('#panel').classList.add('drop'); } });
+$('#panel').addEventListener('dragleave', () => $('#panel').classList.remove('drop'));
+$('#panel').addEventListener('drop', (e) => {
+  $('#panel').classList.remove('drop');
+  if (flow.step !== 'crest') return;
+  e.preventDefault();
+  takeLogo(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+});
+document.addEventListener('paste', (e) => {
+  if (flow.step !== 'crest') return;
+  const item = [...((e.clipboardData && e.clipboardData.items) || [])].find((i) => i.kind === 'file' && i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); takeLogo(item.getAsFile()); }
 });
 $('#panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); flow.next(); } });
 

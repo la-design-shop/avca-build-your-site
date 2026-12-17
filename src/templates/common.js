@@ -2,6 +2,7 @@ import { esc } from '../escape.js';
 import { cssVars } from '../color.js';
 import { crestSVG } from '../crest.js';
 import { ASSET_BASE } from '../config.js';
+import { logoSrc } from '../logo.js';
 
 /*
  * Per-sport content. `programs` drive the main program tiles, `more` fills larger grids,
@@ -71,7 +72,9 @@ export function ctx(design) {
     sport,
     sportLabel: esc(sport.label),
     sportLower: esc(sport.label.toLowerCase()),
-    crest: (size = '') => `<span class="crest-wrap ${size}">${crestSVG(design, design.crest)}</span>`,
+    crest: (size = '') => (design.crest === 3 && design.logo
+      ? `<span class="crest-wrap logo ${size}"><img src="${esc(logoSrc(design.logo))}" alt="${esc(rawName)} logo"></span>`
+      : `<span class="crest-wrap ${size}">${crestSVG(design, design.crest)}</span>`),
     crestAlt: (v, size = '') => `<span class="crest-wrap ${size}">${crestSVG(design, v)}</span>`,
     vars: cssVars(design),
     p: (i) => photo(sport.photos[((i % sport.photos.length) + sport.photos.length) % sport.photos.length]),
