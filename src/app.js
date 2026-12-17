@@ -89,7 +89,7 @@ async function takeLogo(file) {
 
 function stepHeader(step, title, sub) {
   const n = BUILD.indexOf(step) + 1;
-  return `<div class="step-no"><b>0${n}</b><span>of 05</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
+  return `<div class="step-no"><b aria-hidden="true">0${n}</b><span>Step ${n} of 5</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
 }
 
 function renderPanel(step) {

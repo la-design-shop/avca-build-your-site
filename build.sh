@@ -32,6 +32,7 @@ open(out + '/' + p, 'w').write(s)
 PY
 done
 cp assets/brand/*.svg "$OUT/assets/brand/"
+mkdir -p "$OUT/assets/fonts" && cp assets/fonts/*.woff2 "$OUT/assets/fonts/"
 if [ "$TARGET" = "artifact" ]; then
   mkdir -p "$OUT/photos" && cp upload/photos/*.webp "$OUT/photos/"
 else
