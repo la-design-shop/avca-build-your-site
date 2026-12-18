@@ -45,7 +45,7 @@ describe('kiosk health', () => {
   const setup = (step = 'colors') => {
     const flow = { step, reset: vi.fn() };
     const reload = vi.fn();
-    const stop = startKioskHealth(flow, { target: window, reload, maxAgeMs: 60 * 60000, quietMs: 60000 });
+    const stop = startKioskHealth(flow, { target: window, reload, canReach: () => Promise.resolve(true), maxAgeMs: 60 * 60000, quietMs: 60000 });
     return { flow, reload, stop };
   };
   it('sends the kiosk back to the start screen after an uncaught error', () => {
@@ -54,31 +54,78 @@ describe('kiosk health', () => {
     expect(flow.reset).toHaveBeenCalledTimes(1);
     stop();
   });
-  it('reloads the page if errors keep coming', () => {
+  it('reloads the page if errors keep coming', async () => {
     const { reload, stop } = setup('colors');
     for (let i = 0; i < 4; i++) window.dispatchEvent(new ErrorEvent('error', { message: 'boom' }));
+    await vi.advanceTimersByTimeAsync(0);
     expect(reload).toHaveBeenCalledTimes(1);
     stop();
   });
-  it('refreshes itself after an hour, but only while idle on the start screen', () => {
+  it('refreshes itself after an hour, but only while idle on the start screen', async () => {
     const { flow, reload, stop } = setup('attract');
-    vi.advanceTimersByTime(59 * 60000);
+    await vi.advanceTimersByTimeAsync(59 * 60000);
     expect(reload).not.toHaveBeenCalled();
     flow.step = 'name';
-    vi.advanceTimersByTime(5 * 60000);
+    await vi.advanceTimersByTimeAsync(5 * 60000);
     expect(reload).not.toHaveBeenCalled();
     flow.step = 'attract';
-    vi.advanceTimersByTime(2 * 60000);
+    await vi.advanceTimersByTimeAsync(2 * 60000);
     expect(reload).toHaveBeenCalledTimes(1);
     stop();
   });
-  it('waits for a quiet minute before refreshing', () => {
+  it('waits for a quiet minute before refreshing', async () => {
     const { reload, stop } = setup('attract');
-    vi.advanceTimersByTime(60 * 60000 - 1000);
+    await vi.advanceTimersByTimeAsync(60 * 60000 - 1000);
     window.dispatchEvent(new Event('pointerdown'));
-    vi.advanceTimersByTime(30000);
+    await vi.advanceTimersByTimeAsync(30000);
     expect(reload).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(60000);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(reload).toHaveBeenCalledTimes(1);
+    stop();
+  });
+});
+
+describe('kiosk clean slate per visitor', () => {
+  const setup = (step, reachable = () => Promise.resolve(true)) => {
+    const flow = { step, reset: vi.fn() };
+    const reload = vi.fn();
+    const stop = startKioskHealth(flow, { target: window, reload, canReach: reachable, maxAgeMs: 60 * 60000, quietMs: 60000, sessionQuietMs: 20000 });
+    return { flow, reload, stop };
+  };
+  it('reloads once a visitor is done and the start screen has been quiet a moment', async () => {
+    const { flow, reload, stop } = setup('attract');
+    flow.step = 'colors';
+    await vi.advanceTimersByTimeAsync(10000);
+    flow.step = 'attract';
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(reload).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(reload).toHaveBeenCalledTimes(1);
+    stop();
+  });
+  it('never reloads in the middle of a visit', async () => {
+    const { flow, reload, stop } = setup('attract');
+    flow.step = 'colors';
+    await vi.advanceTimersByTimeAsync(10 * 60000);
+    expect(reload).not.toHaveBeenCalled();
+    stop();
+  });
+  it('does not reload a start screen nobody has used', async () => {
+    const { reload, stop } = setup('attract');
+    await vi.advanceTimersByTimeAsync(10 * 60000);
+    expect(reload).not.toHaveBeenCalled();
+    stop();
+  });
+  it('skips the reload while the site is unreachable and tries again later', async () => {
+    let up = false;
+    const { flow, reload, stop } = setup('attract', () => Promise.resolve(up));
+    flow.step = 'mark';
+    await vi.advanceTimersByTimeAsync(10000);
+    flow.step = 'attract';
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(reload).not.toHaveBeenCalled();
+    up = true;
+    await vi.advanceTimersByTimeAsync(10000);
     expect(reload).toHaveBeenCalledTimes(1);
     stop();
   });

@@ -12,10 +12,10 @@ import { animateIn, wireInteractions } from './motion.js';
 import { hooks } from './hooks.js';
 import { armFullscreen } from './fullscreen.js';
 import { startErrorReporting } from './errors.js';
+import { startVitals } from './vitals.js';
 import { paletteSwatch, styleCard } from './swatch.js';
 import { preloadImages, revealWhenReady } from './boot.js';
 import { SAMPLES, attractShots, shotSrc } from './samples.js';
-import { SPORT_INFO, photo } from './templates/common.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -35,6 +35,7 @@ const preview = mountPreview($('#preview'), { scroll: true });
 const flow = createFlow(update);
 // Live-event visibility: uncaught errors and iPhone tab crashes are logged to Supabase (client_errors).
 startErrorReporting({ mode, getStep: () => flow.step });
+if (mode === 'booth') startVitals({ mode, getStep: () => flow.step });
 
 const slug = (n) => (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourclub';
 
@@ -154,15 +155,24 @@ function startAttract() {
   };
   shots.forEach((img) => { if (img.complete) pan(img); else img.addEventListener('load', () => pan(img), { once: true }); });
   shots.forEach((img, i) => img.classList.toggle('on', i === 0));
+  shots.slice(0, 2).forEach((img) => { if (!img.getAttribute('src')) img.src = img.dataset.src; });
   caption();
   clearInterval(attractTimer);
   if (shots.length > 1) {
     attractTimer = setInterval(() => {
-      shots[k % shots.length].classList.remove('on');
+      const prev = shots[k % shots.length];
+      prev.classList.remove('on');
       k += 1;
       const next = shots[k % shots.length];
+      const after = shots[(k + 1) % shots.length];
+      if (!next.getAttribute('src')) next.src = next.dataset.src;
       next.classList.add('on');
       caption();
+      // After the fade, unload the one that left and start loading the one after next (two decoded at most).
+      setTimeout(() => {
+        if (!prev.classList.contains('on') && prev !== after) prev.removeAttribute('src');
+        if (!after.getAttribute('src')) after.src = after.dataset.src;
+      }, 800);
     }, 6000);
   }
   const qr = mode === 'booth' ? hooks.qr(new URL('./#phone', location.href).href) : '';
@@ -412,7 +422,7 @@ function update() {
   app.dataset.step = step;
   const changed = step !== lastStep;
 
-  if (step === 'attract') { if (changed) { hideReveal(); hideSheet(); startAttract(); } }
+  if (step === 'attract') { if (changed) { hideReveal(); hideSheet(); preview.clear(); startAttract(); } }
   else if (changed && lastStep === 'attract') clearInterval(attractTimer);
 
   if (BUILD.includes(step)) {
@@ -485,9 +495,9 @@ hooks.idle(flow, mode);
 armFullscreen(document, mode);
 hooks.flush();
 update();
-// Fade in once the right copy, fonts and (on the kiosk) every photo are ready, so a slow machine never
+// Fade in once the right copy, fonts and the first start-screen images are ready, so a slow machine never
 // shows the wrong copy, an empty preview or photos popping in. Phones only wait for fonts (memory).
 revealWhenReady([
   document.fonts ? document.fonts.ready : null,
-  preloadImages(mode === 'booth' ? [...shotSrc(mode), ...SPORT_INFO.volleyball.photos.map(photo)] : shotSrc(mode), 2500),
+  preloadImages(shotSrc(mode).slice(0, 2), 2500),
 ], 3000);

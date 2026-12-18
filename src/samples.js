@@ -13,6 +13,8 @@ export const SAMPLES = [
 
 export const shotSrc = (mode) => (mode === 'phone' ? ['assets/attract/phone.webp?v=2'] : SAMPLES.map((s) => `assets/attract/${s.style}.webp?v=2`));
 
+// Only the image on screen and the next one get a src; the rest load as the slideshow reaches them and are
+// unloaded after, so the kiosk never holds more than two decoded images.
 export const attractShots = (mode) => shotSrc(mode)
-  .map((src, i) => `<img class="shot${i === 0 ? ' on' : ''}" src="${src}" alt="" decoding="async" draggable="false">`)
+  .map((src, i) => `<img class="shot${i === 0 ? ' on' : ''}" data-src="${src}"${i < 2 ? ` src="${src}"` : ''} alt="" decoding="async" draggable="false">`)
   .join('');

@@ -34,3 +34,15 @@ Migrations live in `supabase/`.
 - Abandoned builds reset to the start screen after 60 s (3 min on the finished site).
 - An uncaught error resets to the start screen; repeated errors reload the page.
 - The page reloads itself after an hour, only while idle on the start screen.
+
+## Kiosk memory and self-reporting
+
+The booth kiosk has little graphics memory, so the kiosk build keeps its footprint small:
+- The start screen shows still images, with at most two loaded at once, and the builder isn't drawn under it.
+- After each visitor, once the start screen has been quiet for 20 seconds, the page reloads to free everything.
+  It reloads only after confirming the site is reachable, so bad Wi-Fi can't strand it on an error page.
+- It reports to `public.client_errors`: `health` (RAM, cores, graphics chip, screen; at most every 30 minutes),
+  `jank` (a step where the screen froze 3+ times in 30 seconds), `memory` (page memory over 70%), plus errors.
+
+Check it:
+`select created_at, kind, step, message from public.client_errors where mode = 'booth' order by created_at desc limit 30;`
