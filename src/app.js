@@ -13,6 +13,8 @@ import { hooks } from './hooks.js';
 import { armFullscreen } from './fullscreen.js';
 import { startErrorReporting } from './errors.js';
 import { paletteSwatch, styleCard } from './swatch.js';
+import { preloadImages, revealWhenReady } from './boot.js';
+import { SPORT_INFO, photo } from './templates/common.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -145,20 +147,27 @@ function renderCrestBody() {
 /* ---------------- attract ---------------- */
 function startAttract() {
   let k = 0;
-  const show = () => {
-    const s = SAMPLES[k % SAMPLES.length];
+  const box = $('#attract-preview');
+  const paint = (s) => {
     attractPreview.render(s, { device: mode === 'phone' ? 'phone' : 'desktop', zone: 'page' });
     $('#attract-cap').textContent = `${TEMPLATE_META[s.style].label} style, built by the Design Shop`;
+  };
+  // Crossfade between samples instead of a hard cut: fade out, swap while hidden, fade back in.
+  const show = () => {
+    const s = SAMPLES[k % SAMPLES.length];
     k += 1;
+    if (k === 1) { paint(s); return; }
+    box.classList.add('swap');
+    setTimeout(() => { paint(s); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('swap'))); }, 320);
   };
   show();
   clearInterval(attractTimer);
   // Phones show one sample: rebuilding a full homepage every few seconds costs memory iPhone Safari doesn't have.
   if (mode === 'booth') attractTimer = setInterval(show, 4500);
   const qr = mode === 'booth' ? hooks.qr(new URL('./#phone', location.href).href) : '';
-  const box = $('#attract-qr');
-  box.hidden = !qr;
-  if (qr) box.innerHTML = `<div class="qr">${qr}</div><p>Point your camera here</p>`;
+  const qrBox = $('#attract-qr');
+  qrBox.hidden = !qr;
+  if (qr) qrBox.innerHTML = `<div class="qr">${qr}</div><p>Point your camera here</p>`;
 }
 
 // Start-screen copy from the canvas mockups: the booth hooks people walking past, the phone gets going.
@@ -475,3 +484,9 @@ hooks.idle(flow, mode);
 armFullscreen(document, mode);
 hooks.flush();
 update();
+// Fade in once the right copy, fonts and (on the kiosk) every photo are ready, so a slow machine never
+// shows the wrong copy, an empty preview or photos popping in. Phones only wait for fonts (memory).
+revealWhenReady([
+  document.fonts ? document.fonts.ready : null,
+  mode === 'booth' ? preloadImages(SPORT_INFO.volleyball.photos.map(photo), 2500) : null,
+], 3000);
