@@ -90,15 +90,17 @@ describe('prepareLogo (logo rides on the take-home link)', () => {
     expect(out.logo).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
   it('keeps the design as is when storing fails, so the lead still goes out', async () => {
-    const out = await prepareLogo(d, async () => null);
-    expect(out.logo).toBe(png);
+    const fail = { ...d, logo: 'data:image/png;base64,FAIL=' };
+    const out = await prepareLogo(fail, async () => null);
+    expect(out.logo).toBe(fail.logo);
   });
   it('gives up after the time limit instead of holding the visitor', async () => {
     vi.useFakeTimers();
-    const p = prepareLogo(d, () => new Promise(() => {}), 4000);
+    const hang = { ...d, logo: 'data:image/png;base64,HANG=' };
+    const p = prepareLogo(hang, () => new Promise(() => {}), 4000);
     vi.advanceTimersByTime(4001);
     const out = await p;
-    expect(out.logo).toBe(png);
+    expect(out.logo).toBe(hang.logo);
     vi.useRealTimers();
   });
   it('does nothing when the logo is not the chosen mark', async () => {
@@ -106,5 +108,31 @@ describe('prepareLogo (logo rides on the take-home link)', () => {
     const out = await prepareLogo({ ...d, crest: 3 }, store);
     expect(store).not.toHaveBeenCalled();
     expect(out.crest).toBe(3);
+  });
+});
+
+import { beginLogoStore } from '../src/logo.js';
+describe('logo upload starts when the logo is picked', () => {
+  const png2 = 'data:image/png;base64,AAAAstarted=';
+  const d2 = { style: 'nevada', name: 'High Line', est: '', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: LOGO_CREST, logo: png2 };
+  it('reuses the upload started at pick time instead of uploading again', async () => {
+    let calls = 0; let finish;
+    const store = (url, id) => { calls += 1; return new Promise((r) => { finish = () => r(id); }); };
+    beginLogoStore(png2, store);
+    await Promise.resolve(); await Promise.resolve();
+    finish();
+    const out = await prepareLogo(d2, store);
+    expect(calls).toBe(1);
+    expect(out.logo).toMatch(/^[0-9a-f-]{36}$/);
+  });
+  it('a slow upload started early still lands on the lead when it finishes before send', async () => {
+    vi.useFakeTimers();
+    const png3 = 'data:image/png;base64,AAAAslow=';
+    const store = (url, id) => new Promise((r) => setTimeout(() => r(id), 9000));
+    beginLogoStore(png3, store);
+    await vi.advanceTimersByTimeAsync(60000); // a minute of picking colors before hitting send
+    const out = await prepareLogo({ ...d2, logo: png3 }, store);
+    expect(out.logo).toMatch(/^[0-9a-f-]{36}$/);
+    vi.useRealTimers();
   });
 });

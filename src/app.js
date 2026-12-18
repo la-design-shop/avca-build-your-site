@@ -5,7 +5,7 @@ import { ROLES, SIZES, PLATFORMS, WEBSITES, TIMINGS } from './leads.js';
 import { renderHome, TEMPLATE_META } from './templates/index.js';
 import { PALETTES } from './color.js';
 import { crestSVG, MARKS, MARK_GROUPS, LOGO_CREST } from './crest.js';
-import { processLogo, LOGO_TYPES } from './logo.js';
+import { processLogo, beginLogoStore, LOGO_TYPES } from './logo.js';
 import { esc } from './escape.js';
 import { STYLES } from './state.js';
 import { animateIn, wireInteractions } from './motion.js';
@@ -86,6 +86,7 @@ async function takeLogo(file) {
     crestTab = 'logo';
     flow.set({ logo, crest: LOGO_CREST });
     renderCrestBody();
+    beginLogoStore(logo); // upload now, while they keep building, so it is stored well before they hit send
   } catch (e) {
     logoBusy = false; renderCrestBody();
     const box = $('#logo-err');

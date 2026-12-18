@@ -97,14 +97,34 @@ export async function storeLogo(dataUrl, id) {
  * into the design, so the take-home link shows their logo. Never blocks the lead: on failure or after
  * `timeoutMs` the design comes back unchanged (the link then shows the Shield).
  */
+// Uploads in flight or done, by logo data URL: one upload per logo, started the moment it is picked.
+const uploads = new Map();
+
+/** Start storing a picked logo in the background. Returns a promise of its id, or null if storing failed. */
+export function beginLogoStore(dataUrl, store = storeLogo) {
+  if (!isLogoValue(dataUrl) || isLogoId(dataUrl)) return Promise.resolve(null);
+  if (!uploads.has(dataUrl)) {
+    const id = newId();
+    const p = Promise.resolve().then(() => store(dataUrl, id)).then((r) => (r === id ? id : null)).catch(() => null);
+    p.then((r) => { if (!r) uploads.delete(dataUrl); }); // failed: let a later attempt retry
+    uploads.set(dataUrl, p);
+  }
+  return uploads.get(dataUrl);
+}
+
+/**
+ * Before a lead goes out: if the visitor's own logo is the chosen mark, swap the stored logo's id into the
+ * design so the take-home link shows their logo. The upload normally started when they picked it
+ * (beginLogoStore); here we wait at most `timeoutMs` more. Never blocks the lead: on failure or timeout
+ * the design comes back unchanged (the link then shows the Shield).
+ */
 export async function prepareLogo(design, store = storeLogo, timeoutMs = 4000) {
   if (design.crest !== LOGO_CREST || !isLogoValue(design.logo) || isLogoId(design.logo)) return design;
-  const id = newId();
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); });
-  const stored = await Promise.race([Promise.resolve().then(() => store(design.logo, id)).catch(() => null), timeout]);
+  const stored = await Promise.race([beginLogoStore(design.logo, store), timeout]);
   clearTimeout(timer);
-  return stored === id ? { ...design, logo: id } : design;
+  return stored ? { ...design, logo: stored } : design;
 }
 
 const newId = () => (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID()
