@@ -14,6 +14,7 @@ import { armFullscreen } from './fullscreen.js';
 import { startErrorReporting } from './errors.js';
 import { paletteSwatch, styleCard } from './swatch.js';
 import { preloadImages, revealWhenReady } from './boot.js';
+import { SAMPLES, attractShots, shotSrc } from './samples.js';
 import { SPORT_INFO, photo } from './templates/common.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,13 +25,6 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classL
 
 const BUILD = ['style', 'name', 'colors', 'crest'];
 const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'See my site' };
-const SAMPLES = [
-  { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', sport: 'volleyball', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
-  { style: 'nevada', name: 'Lone Star VBC', est: 'Est. 2009', sport: 'volleyball', primary: '#0B2545', secondary: '#F2B705', crest: 6 },
-  { style: 'bolts', name: 'Harbor City Elite', est: 'Est. 1998', sport: 'volleyball', primary: '#5AAEE0', secondary: '#0E1B2A', crest: 10 },
-  { style: 'tph', name: 'Summit Volleyball Academy', est: 'Est. 2011', sport: 'volleyball', primary: '#4B1D8F', secondary: '#F2B705', crest: 11 },
-  { style: 'tnba', name: 'Westside 18s', est: 'Est. 2005', sport: 'volleyball', primary: '#F26B1D', secondary: '#0B2545', crest: 9 },
-];
 
 let device = mode === 'phone' ? 'phone' : 'desktop';
 let lastStep = null;
@@ -38,7 +32,6 @@ let stopReveal = () => {};
 let attractTimer = 0;
 
 const preview = mountPreview($('#preview'), { scroll: true });
-const attractPreview = mountPreview($('#attract-preview'));
 const flow = createFlow(update);
 // Live-event visibility: uncaught errors and iPhone tab crashes are logged to Supabase (client_errors).
 startErrorReporting({ mode, getStep: () => flow.step });
@@ -147,24 +140,34 @@ function renderCrestBody() {
 
 /* ---------------- attract ---------------- */
 function startAttract() {
-  let k = 0;
+  // Still images of the samples (see samples.js): the kiosk crossfades between them with a slow pan,
+  // nothing is rebuilt, so the screen stays smooth on modest hardware.
   const box = $('#attract-preview');
-  const paint = (s) => {
-    attractPreview.render(s, { device: mode === 'phone' ? 'phone' : 'desktop', zone: 'page' });
-    $('#attract-cap').textContent = `${TEMPLATE_META[s.style].label} style, built by the Design Shop`;
+  if (!box.querySelector('.shot')) box.innerHTML = `<div class="shots">${attractShots(mode)}</div>`;
+  const shots = [...box.querySelectorAll('.shot')];
+  let k = 0;
+  const caption = () => { $('#attract-cap').textContent = `${TEMPLATE_META[SAMPLES[k % SAMPLES.length].style].label} style, built by the Design Shop`; };
+  // Kiosk: drift about one screen down each site. Phone: one image that drifts the whole page and back.
+  const pan = (img) => {
+    const room = Math.max(0, img.clientHeight - box.clientHeight);
+    img.style.setProperty('--pan', `${-(shots.length > 1 ? Math.min(room, box.clientHeight * 1.1) : room)}px`);
   };
-  // Crossfade between samples instead of a hard cut: fade out, swap while hidden, fade back in.
-  const show = () => {
-    const s = SAMPLES[k % SAMPLES.length];
-    k += 1;
-    if (k === 1) { paint(s); return; }
-    box.classList.add('swap');
-    setTimeout(() => { paint(s); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('swap'))); }, 320);
-  };
-  show();
+  shots.forEach((img) => { if (img.complete) pan(img); else img.addEventListener('load', () => pan(img), { once: true }); });
+  shots.forEach((img, i) => { img.classList.remove('was'); img.classList.toggle('on', i === 0); });
+  caption();
   clearInterval(attractTimer);
-  // Phones show one sample: rebuilding a full homepage every few seconds costs memory iPhone Safari doesn't have.
-  if (mode === 'booth') attractTimer = setInterval(show, 4500);
+  if (shots.length > 1) {
+    attractTimer = setInterval(() => {
+      const prev = shots[k % shots.length];
+      prev.classList.replace('on', 'was'); // keeps panning while it fades out
+      setTimeout(() => prev.classList.remove('was'), 900);
+      k += 1;
+      const next = shots[k % shots.length];
+      pan(next);
+      next.classList.add('on');
+      caption();
+    }, 6000);
+  }
   const qr = mode === 'booth' ? hooks.qr(new URL('./#phone', location.href).href) : '';
   const qrBox = $('#attract-qr');
   qrBox.hidden = !qr;
@@ -413,7 +416,7 @@ function update() {
   const changed = step !== lastStep;
 
   if (step === 'attract') { if (changed) { hideReveal(); hideSheet(); startAttract(); } }
-  else if (changed && lastStep === 'attract') { clearInterval(attractTimer); attractPreview.clear(); }
+  else if (changed && lastStep === 'attract') clearInterval(attractTimer);
 
   if (BUILD.includes(step)) {
     if (changed) { hideReveal(); hideSheet(); renderPanel(step); } else syncPanel(step);
@@ -489,5 +492,5 @@ update();
 // shows the wrong copy, an empty preview or photos popping in. Phones only wait for fonts (memory).
 revealWhenReady([
   document.fonts ? document.fonts.ready : null,
-  mode === 'booth' ? preloadImages(SPORT_INFO.volleyball.photos.map(photo), 2500) : null,
+  preloadImages(mode === 'booth' ? [...shotSrc(mode), ...SPORT_INFO.volleyball.photos.map(photo)] : shotSrc(mode), 2500),
 ], 3000);
