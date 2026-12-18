@@ -11,7 +11,7 @@ export const SAMPLES = [
   { style: 'tnba', name: 'Westside 18s', est: 'Est. 2005', sport: 'volleyball', primary: '#F26B1D', secondary: '#0B2545', crest: 9 },
 ];
 
-export const shotSrc = (mode) => (mode === 'phone' ? ['assets/attract/phone.webp'] : SAMPLES.map((s) => `assets/attract/${s.style}.webp`));
+export const shotSrc = (mode) => (mode === 'phone' ? ['assets/attract/phone.webp?v=2'] : SAMPLES.map((s) => `assets/attract/${s.style}.webp?v=2`));
 
 export const attractShots = (mode) => shotSrc(mode)
   .map((src, i) => `<img class="shot${i === 0 ? ' on' : ''}" src="${src}" alt="" decoding="async" draggable="false">`)
