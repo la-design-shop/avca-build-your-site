@@ -4,11 +4,14 @@
  * The pointer hides after 3 seconds without movement so the screen reads as a display.
  * Returns a function that removes the listeners.
  */
-export function armFullscreen(doc, mode) {
+export function armFullscreen(doc, mode, win = window) {
   if (mode !== 'booth') return () => {};
   const root = doc.documentElement;
   const canFull = () => doc.fullscreenEnabled !== false && typeof root.requestFullscreen === 'function';
-  const enter = () => { if (canFull() && !doc.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
+  // Kiosk apps (Chrome kiosk mode, an installed app) already fill the screen without reporting fullscreen;
+  // asking again on every tap makes the screen jump, so only ask when browser bars are actually showing.
+  const fillsScreen = () => win.innerWidth >= win.screen.width - 2 && win.innerHeight >= win.screen.height - 2;
+  const enter = () => { if (canFull() && !doc.fullscreenElement && !fillsScreen()) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
   const typing = (t) => t && t.closest && t.closest('input, textarea, select, [contenteditable]');
 
   const onDown = () => enter();
