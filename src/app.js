@@ -147,23 +147,20 @@ function startAttract() {
   const shots = [...box.querySelectorAll('.shot')];
   let k = 0;
   const caption = () => { $('#attract-cap').textContent = `${TEMPLATE_META[SAMPLES[k % SAMPLES.length].style].label} style, built by the Design Shop`; };
-  // Kiosk: drift about one screen down each site. Phone: one image that drifts the whole page and back.
+  // Phone only: the single image drifts the whole page and back. The kiosk images stay still.
   const pan = (img) => {
-    const room = Math.max(0, img.clientHeight - box.clientHeight);
-    img.style.setProperty('--pan', `${-(shots.length > 1 ? Math.min(room, box.clientHeight * 1.1) : room)}px`);
+    if (shots.length > 1) return;
+    img.style.setProperty('--pan', `${-Math.max(0, img.clientHeight - box.clientHeight)}px`);
   };
   shots.forEach((img) => { if (img.complete) pan(img); else img.addEventListener('load', () => pan(img), { once: true }); });
-  shots.forEach((img, i) => { img.classList.remove('was'); img.classList.toggle('on', i === 0); });
+  shots.forEach((img, i) => img.classList.toggle('on', i === 0));
   caption();
   clearInterval(attractTimer);
   if (shots.length > 1) {
     attractTimer = setInterval(() => {
-      const prev = shots[k % shots.length];
-      prev.classList.replace('on', 'was'); // keeps panning while it fades out
-      setTimeout(() => prev.classList.remove('was'), 900);
+      shots[k % shots.length].classList.remove('on');
       k += 1;
       const next = shots[k % shots.length];
-      pan(next);
       next.classList.add('on');
       caption();
     }, 6000);

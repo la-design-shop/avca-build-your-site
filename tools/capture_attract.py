@@ -38,7 +38,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     desk = b.new_page(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce')
     for s in SAMPLES:
-        im = shoot(desk, link(s), 1200, 3600)
+        im = shoot(desk, link(s), 1200, 1000)  # top of the page only: the kiosk shows it still
         im.save(OUT / f"{s['style']}.webp", quality=78, method=4)
         print(s['style'], im.size)
     phone = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, reduced_motion='reduce')

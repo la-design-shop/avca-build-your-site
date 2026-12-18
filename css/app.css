@@ -318,13 +318,18 @@ input { caret-color: var(--la-lime); }
 .g-dots i.on { width: 40px; background: var(--la-lime); }
 .g-nav .btn { min-height: 60px; font-size: 19px; }
 
-/* Start screen samples: still images (see src/samples.js). Each one crossfades in and pans slowly down
-   the page; only opacity and transform change, so the kiosk's GPU does the work and nothing re-lays out. */
+/* Start screen samples: still images (see src/samples.js). The kiosk crossfades between screen-sized stills
+   (no pan: big moving layers flicker on kiosk graphics chips); phones get one slow pan. */
 #attract-preview { position: relative; background: #111; }
 #attract-preview .shots { position: absolute; inset: 0; }
-#attract-preview .shot { position: absolute; top: 0; left: 0; width: 100%; height: auto; opacity: 0; transition: opacity .8s ease; will-change: opacity, transform; user-select: none; -webkit-user-drag: none; }
+#attract-preview .shot { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: 0; transition: opacity .6s ease; user-select: none; -webkit-user-drag: none; }
 #attract-preview .shot.on { opacity: 1; }
-#attract-preview .shot.on, #attract-preview .shot.was { animation: attractPan 7s linear forwards; }
+/* Phones only: one image that drifts down the page and back (phones handle large layers fine). */
+.app.mode-phone #attract-preview .shot { height: auto; object-fit: initial; }
 .app.mode-phone #attract-preview .shot.on { animation: attractPan 26s ease-in-out infinite alternate; }
 @keyframes attractPan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--pan, 0px), 0); } }
-@media (prefers-reduced-motion: reduce) { #attract-preview .shot.on, #attract-preview .shot.was { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #attract-preview .shot.on { animation: none; } }
+
+/* While the start screen is up, stop drawing the builder underneath it. On the kiosk's graphics chip,
+   two full screens stacked ran it out of memory and the hidden builder flickered through the start screen. */
+.app[data-step="attract"] > .rail, .app[data-step="attract"] > .stage { visibility: hidden; }
