@@ -20,7 +20,8 @@ const EMPTY_LEAD = { name: '', email: '', club: '', role: '', size: '', platform
 export function createFlow(onChange = () => {}, sport = DEFAULT_DESIGN.sport, { leadForm = true } = {}) {
   const steps = leadForm ? STEPS : STEPS.filter((s) => s !== 'lead');
   let i = 0;
-  const fresh = () => normalizeDesign({ ...DEFAULT_DESIGN, sport });
+  let base = sport;
+  const fresh = () => normalizeDesign({ ...DEFAULT_DESIGN, sport: base });
   let design = fresh();
   let lead = { ...EMPTY_LEAD };
   const emit = () => onChange(api);
@@ -35,6 +36,8 @@ export function createFlow(onChange = () => {}, sport = DEFAULT_DESIGN.sport, { 
     back() { if (i > 0) { i -= 1; emit(); } },
     go(step) { const k = steps.indexOf(step); if (k >= 0) { i = k; emit(); } },
     set(patch) { design = normalizeDesign({ ...design, ...patch }); emit(); },
+    /** Switch sport and keep it through a reset (a person's own device; the kiosk goes back to its set sport). */
+    setSport(id) { base = id; api.set({ sport: id }); },
     setLead(patch) { lead = { ...lead, ...patch }; },
     reset() { i = 0; design = fresh(); lead = { ...EMPTY_LEAD }; emit(); },
   };

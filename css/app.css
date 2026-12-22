@@ -416,3 +416,8 @@ input { caret-color: var(--la-lime); }
 .set-nav { display: flex; justify-content: space-between; margin: -20px 0 28px; }
 .set-nav a, .set-nav button { padding: 10px 0; border: 0; background: none; color: var(--la-lime); font: 700 16px var(--la-font-body); text-decoration: none; cursor: pointer; }
 .set-nav a:hover, .set-nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- sport picker on the start screen ---------- */
+.attract-sports { max-width: 460px; cursor: default; }
+.attract-sports p { margin: 0 0 8px; font: 700 15px var(--la-font-heading); }
+.attract-sports .sports { margin: 0; }

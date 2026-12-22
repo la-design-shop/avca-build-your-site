@@ -67,6 +67,7 @@ picker, contact form, sheet copy, follow-up email, event name. Anyone can read t
 
 - Everything that changes per sport (words, photos, sample clubs, crest art) is in `src/sports.js`.
 - Which sport a screen shows: `?sport=hockey` in the link, then what an admin set on that device, then the settings page.
+  People can still switch it on the start screen and in step 1 (if the picker is on), except on a kiosk an admin has set.
 - Admin panel: hold the LeagueApps logo on the kiosk's start screen for two seconds, or open any link with `?admin=1`.
   It sets the sport for that device, or resets it. It holds no visitor data and has no password.
 - To add a sport: add an entry in `src/sports.js`, allow it in the two checks on `app_settings`, add 13 photos in

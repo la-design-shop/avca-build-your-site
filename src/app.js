@@ -16,7 +16,7 @@ import { startVitals } from './vitals.js';
 import { paletteSwatch, styleCard } from './swatch.js';
 import { preloadImages, revealWhenReady } from './boot.js';
 import { samplesFor, attractShots, shotSrc } from './samples.js';
-import { sportInfo } from './sports.js';
+import { sportInfo, SPORT_IDS } from './sports.js';
 import { getSport, sportIsFixed, phoneUrl, armAdmin, showAdmin } from './admin.js';
 import { settings, watchSettings, isStaffDevice } from './settings.js';
 
@@ -27,8 +27,9 @@ const kiosk = isKiosk(mode, location.search, location.hash);
 const conf = settings(); // loaded by main.js before this module runs
 const sport = getSport(location.search, undefined, conf.default_sport);
 const fixed = sportIsFixed(location.search);
-const chooseSport = conf.choose_sport && !fixed && conf.sports.length > 1;
-const SAMPLES = samplesFor(sport);
+// A sport link or a saved sport only preselects, except on a kiosk, where an admin's choice is final.
+const offered = SPORT_IDS.filter((id) => conf.sports.includes(id) || id === sport);
+const chooseSport = conf.choose_sport && !(kiosk && fixed) && offered.length > 1;
 app.classList.add(`mode-${mode}`);
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('no-motion');
 
@@ -104,8 +105,8 @@ function stepHeader(step, title, sub) {
   return `<div class="step-no"><b aria-hidden="true">0${n}</b><span>Step ${n} of ${BUILD.length}</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
 }
 
-/** Step 1, when the settings let visitors choose: one tap switches the previews, words and photos. */
-const sportPicker = (d) => (chooseSport ? `<div class="sports" role="group" aria-label="Your sport">${conf.sports.map((id) => `<button type="button" data-sport="${id}" aria-pressed="${id === d.sport}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sportInfo(id).glyph}</svg>${sportInfo(id).label}</button>`).join('')}</div>` : '');
+/** On the start screen and in step 1, when the settings let people choose: one tap switches previews, words and photos. */
+const sportPicker = (d) => (chooseSport ? `<div class="sports" role="group" aria-label="Your sport">${offered.map((id) => `<button type="button" data-sport="${id}" aria-pressed="${id === d.sport}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sportInfo(id).glyph}</svg>${sportInfo(id).label}</button>`).join('')}</div>` : '');
 
 function renderPanel(step) {
   const d = flow.design;
@@ -158,10 +159,15 @@ function startAttract() {
   // Still images of the samples (see samples.js): the kiosk crossfades between them with a slow pan,
   // nothing is rebuilt, so the screen stays smooth on modest hardware.
   const box = $('#attract-preview');
-  if (!box.querySelector('.shot')) box.innerHTML = `<div class="shots">${attractShots(mode, sport)}</div>`;
+  const showing = flow.design.sport;
+  const samples = samplesFor(showing);
+  if (box.dataset.sport !== showing) { box.dataset.sport = showing; box.innerHTML = `<div class="shots">${attractShots(mode, showing)}</div>`; }
+  const picker = $('#attract-sports');
+  picker.hidden = kiosk || !chooseSport; // the kiosk's start screen is one big button; it asks in step 1
+  if (!picker.hidden) picker.innerHTML = `<p>Your sport</p>${sportPicker(flow.design)}`;
   const shots = [...box.querySelectorAll('.shot')];
   let k = 0;
-  const caption = () => { $('#attract-cap').textContent = `${TEMPLATE_META[SAMPLES[k % SAMPLES.length].style].label} style, built by the Design Shop`; };
+  const caption = () => { $('#attract-cap').textContent = `${TEMPLATE_META[samples[k % samples.length].style].label} style, built by the Design Shop`; };
   // Phone only: the single image drifts the whole page and back. The kiosk images stay still.
   const pan = (img) => {
     if (shots.length > 1) return;
@@ -475,6 +481,14 @@ function update() {
 }
 
 /* ---------------- events ---------------- */
+$('#attract-sports').addEventListener('click', (e) => {
+  e.stopPropagation(); // a tap anywhere else on the start screen starts the build
+  const b = e.target.closest('[data-sport]');
+  if (!b || b.dataset.sport === flow.design.sport) return;
+  flow.setSport(b.dataset.sport);
+  startAttract();
+  $(`#attract-sports [data-sport="${b.dataset.sport}"]`).focus({ preventScroll: true });
+});
 $('#attract').addEventListener('click', () => { if (flow.step === 'attract') flow.next(); });
 $('#next').addEventListener('click', () => flow.next());
 $('#back').addEventListener('click', () => flow.back());
@@ -491,7 +505,7 @@ document.querySelectorAll('[data-device]').forEach((x) => x.setAttribute('aria-p
 $('#panel').addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
-  if (t.dataset.sport) { flow.set({ sport: t.dataset.sport }); const top = $('#panel').scrollTop; renderPanel('style'); $('#panel').scrollTop = top; $(`#panel [data-sport="${t.dataset.sport}"]`).focus({ preventScroll: true }); return; }
+  if (t.dataset.sport) { if (kiosk) flow.set({ sport: t.dataset.sport }); else flow.setSport(t.dataset.sport); const top = $('#panel').scrollTop; renderPanel('style'); $('#panel').scrollTop = top; $(`#panel [data-sport="${t.dataset.sport}"]`).focus({ preventScroll: true }); return; }
   if (t.dataset.style) flow.set({ style: t.dataset.style });
   if (t.dataset.pal) { const p = PALETTES.find((x) => x.id === t.dataset.pal); flow.set({ primary: p.primary, secondary: p.secondary }); }
   if ('logoPick' in t.dataset) { $('#f-logo').click(); return; }

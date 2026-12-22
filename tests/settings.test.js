@@ -71,6 +71,10 @@ describe('what the settings change', () => {
     f.back(); expect(f.step).toBe('reveal');
     const on = createFlow(); on.go('reveal'); on.next(); expect(on.step).toBe('lead');
   });
+  it('a sport picked on your own device survives starting over; a visitor pick on the kiosk does not', () => {
+    const own = createFlow(() => {}, 'volleyball'); own.setSport('soccer'); own.reset(); expect(own.design.sport).toBe('soccer');
+    const booth = createFlow(() => {}, 'volleyball'); booth.set({ sport: 'soccer' }); booth.reset(); expect(booth.design.sport).toBe('volleyball');
+  });
   it('only the kiosk link behaves like a kiosk, so a rep on a laptop keeps their work', () => {
     expect(isKiosk('booth', '?mode=booth')).toBe(true);
     expect(isKiosk('booth', '', '#booth')).toBe(true);
