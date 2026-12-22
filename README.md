@@ -54,6 +54,8 @@ Check it:
 `/settings` edits one row, `public.app_settings` (`supabase/008_app_settings.sql`): sports offered and which shows first, sport
 picker, contact form, sheet copy, follow-up email, event name. Anyone can read the row; saving needs the passcode.
 
+- Shortcut: once someone signs in on a device, a gear shows on the builder's start screen there (never on the kiosk link).
+  On the kiosk, hold the logo for two seconds, then "Open the settings page". Signing in lasts until the tab closes.
 - The app reads it before starting (`src/settings.js`), waits 1.5 s at most, then uses the device's last copy or the defaults.
   A kiosk on its start screen checks every minute and reloads when something changed.
 - The hourly lead task reads the same row. Turning email on sets `email_since`, so people who signed up while it was off

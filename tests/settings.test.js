@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { DEFAULT_SETTINGS, normalizeSettings, loadSettings, settings, watchSettings, saveSettings, signIn, setPasscode, SETTINGS_KEY } from '../src/settings.js';
+import { DEFAULT_SETTINGS, normalizeSettings, loadSettings, settings, watchSettings, saveSettings, signIn, setPasscode, SETTINGS_KEY, isStaffDevice, setStaffDevice } from '../src/settings.js';
 import { createFlow, isKiosk } from '../src/flow.js';
 import { getSport, sportIsFixed, SPORT_KEY } from '../src/admin.js';
 
@@ -38,6 +38,13 @@ describe('settings', () => {
     flow.reset();
     await vi.advanceTimersByTimeAsync(1100); expect(reload).toHaveBeenCalledTimes(1);
     stop(); vi.useRealTimers();
+  });
+  it('shows the gear only on devices where someone signed in', () => {
+    const s = store();
+    expect(isStaffDevice(s)).toBe(false);
+    setStaffDevice(true, s); expect(isStaffDevice(s)).toBe(true);
+    setStaffDevice(false, s); expect(isStaffDevice(s)).toBe(false);
+    expect(isStaffDevice({ getItem() { throw new Error('blocked'); } })).toBe(false);
   });
   it('sends the passcode only in the request body', async () => {
     const f = answer('ok');

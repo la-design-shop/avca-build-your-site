@@ -1,12 +1,15 @@
 import { SPORT_IDS, SPORT_INFO } from './sports.js';
-import { fetchSettings, normalizeSettings, signIn, setPasscode, saveSettings } from './settings.js';
+import { fetchSettings, setStaffDevice, normalizeSettings, signIn, setPasscode, saveSettings } from './settings.js';
 import { sportUrl } from './admin.js';
 import { esc } from './escape.js';
 
 const root = document.getElementById('settings');
 const $ = (s) => root.querySelector(s);
 const setupCode = (/[#&]setup=([A-Za-z0-9_-]+)/.exec(location.hash) || [])[1];
-let passcode = ''; // kept in memory only, so closing the page signs out
+// Kept for this tab only, so going back and forth to the builder doesn't ask again. Closing the tab signs out.
+const TAB_KEY = 'ds:pass';
+const tab = { get: () => { try { return sessionStorage.getItem(TAB_KEY) || ''; } catch { return ''; } }, set: (v) => { try { if (v) sessionStorage.setItem(TAB_KEY, v); else sessionStorage.removeItem(TAB_KEY); } catch { /* blocked: sign in each time */ } } };
+let passcode = '';
 let saved = null;
 let draft = null;
 
@@ -21,6 +24,12 @@ const SAYS = {
 };
 const say = (word) => SAYS[word] || SAYS.offline;
 const HEAD = '<header class="set-top"><img class="la-logo" src="assets/brand/logo-white.svg" alt="LeagueApps" width="140" height="33"><span class="ds-tag">The Design Shop</span></header>';
+
+function enter(pass, row) {
+  passcode = pass; saved = row; draft = { ...row };
+  tab.set(pass); setStaffDevice(true);
+  showSettings();
+}
 
 function showGate(setup) {
   root.innerHTML = `${HEAD}<form class="set-gate" novalidate>
@@ -43,8 +52,7 @@ function showGate(setup) {
     btn.disabled = false;
     if (word === 'ok' && setup) history.replaceState(null, '', location.pathname);
     if (!row) { err.textContent = say(word === 'ok' ? 'offline' : word); return; }
-    passcode = typed; saved = row; draft = { ...row };
-    showSettings();
+    enter(typed, row);
   });
 }
 
@@ -58,7 +66,7 @@ const LINKS = () => [
 ];
 
 function showSettings() {
-  root.innerHTML = `${HEAD}<h1>Settings</h1><p class="set-sub">Changes apply to everyone the next time they open the site builder. Kiosks pick them up within a minute.</p>
+  root.innerHTML = `${HEAD}<nav class="set-nav"><a href="./">Back to the site builder</a><button type="button" id="signout">Sign out</button></nav><h1>Settings</h1><p class="set-sub">Changes apply to everyone the next time they open the site builder. Kiosks pick them up within a minute.</p>
   <section><h2>Sports</h2>
     <p class="set-note">Turn on the sports people can pick, then choose which one shows first.</p>
     <div class="set-sports">${SPORT_IDS.map((id) => `<div class="set-sport"><label><input type="checkbox" data-offer="${id}">${glyph(id)}<b>${SPORT_INFO[id].label}</b></label><label class="first"><input type="radio" name="first" value="${id}">Shows first</label></div>`).join('')}</div>
@@ -113,14 +121,21 @@ root.addEventListener('click', async (e) => {
   if (copy) {
     try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1500); } catch { getSelection().selectAllChildren(copy.previousElementSibling); }
   }
+  if (e.target.id === 'signout') { tab.set(''); setStaffDevice(false); draft = null; saved = null; passcode = ''; showGate(false); return; }
   if (e.target.id === 'undo') { draft = { ...saved }; showSettings(); }
   if (e.target.id === 'save') {
     e.target.disabled = true;
     const sent = normalizeSettings(draft);
     const word = await saveSettings(passcode, sent);
     if (word === 'ok') saved = sent;
+    if (word === 'wrong') tab.set(''); // passcode was changed elsewhere
     sync(word === 'ok' && !dirty() ? 'Saved' : word === 'ok' ? '' : say(word));
   }
 });
 window.addEventListener('beforeunload', (e) => { if (draft && dirty()) e.preventDefault(); });
-showGate(Boolean(setupCode));
+async function start() {
+  const kept = setupCode ? '' : tab.get();
+  const row = kept && (await signIn(kept)) === 'ok' ? await fetchSettings() : null;
+  if (row) enter(kept, row); else showGate(Boolean(setupCode));
+}
+start();

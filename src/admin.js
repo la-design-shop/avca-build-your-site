@@ -64,6 +64,7 @@ export function showAdmin(box, current, apply = applySport) {
     <p class="adm-sub">This changes this device only. The settings page changes every screen.</p>
     <div class="adm-sports">${SPORT_IDS.map((id) => `<button type="button" data-sport="${id}" aria-pressed="${id === current}"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPORT_INFO[id].glyph}</svg><b>${SPORT_INFO[id].label}</b></button>`).join('')}</div>
     <button type="button" class="adm-follow" data-sport="" aria-pressed="${current === null}">Follow the settings page</button>
+    <a class="adm-link" href="settings.html">Open the settings page</a>
     <p class="err" id="adm-err" role="alert"></p>
     <div class="adm-nav"><button type="button" class="btn ghost" id="adm-close">Cancel</button><button type="button" class="btn go" id="adm-go"></button></div>
   </div>`;

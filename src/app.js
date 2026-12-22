@@ -18,7 +18,7 @@ import { preloadImages, revealWhenReady } from './boot.js';
 import { samplesFor, attractShots, shotSrc } from './samples.js';
 import { sportInfo } from './sports.js';
 import { getSport, sportIsFixed, phoneUrl, armAdmin, showAdmin } from './admin.js';
-import { settings, watchSettings } from './settings.js';
+import { settings, watchSettings, isStaffDevice } from './settings.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -529,6 +529,8 @@ $('#panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.targ
 if (kiosk) { hooks.idle(flow, mode); watchSettings(flow); }
 // Admin panel: hold the logo on the kiosk's start screen for two seconds, or open any link with ?admin=1.
 const openAdmin = () => showAdmin($('#admin'), fixed ? sport : null);
+// Staff shortcut to the settings page. Never on the kiosk, where visitors would tap it (hold the logo there).
+$('#gear').hidden = kiosk || !isStaffDevice();
 if (kiosk) armAdmin($('#attract .la-logo'), openAdmin);
 if (new URLSearchParams(location.search).has('admin')) openAdmin();
 armFullscreen(document, kiosk ? 'booth' : 'phone');

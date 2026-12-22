@@ -8,6 +8,11 @@ import { siteReachable } from './kiosk.js';
  * email_since and event_name from the same row.
  */
 export const SETTINGS_KEY = 'ds:settings';
+/** Set on a device once someone signs in to settings there. It only decides whether the gear shows; it grants nothing. */
+export const STAFF_KEY = 'ds:staff';
+export const isStaffDevice = (storage = safeStorage()) => { try { return storage.getItem(STAFF_KEY) === '1'; } catch { return false; } };
+export const setStaffDevice = (on, storage = safeStorage()) => { try { if (on) storage.setItem(STAFF_KEY, '1'); else storage.removeItem(STAFF_KEY); } catch { /* storage blocked: no gear */ } };
+
 export const DEFAULT_SETTINGS = Object.freeze({
   default_sport: DEFAULT_SPORT, sports: SPORT_IDS, choose_sport: true, lead_form: true,
   sheet_sync: true, follow_up_email: false, event_name: '',
@@ -42,7 +47,7 @@ export async function fetchSettings(fetcher = web, timeoutMs = 5000) {
 let current = DEFAULT_SETTINGS;
 export const settings = () => current;
 
-const safeStorage = () => { try { return window.localStorage; } catch { return { getItem: () => null, setItem: () => {} }; } };
+const safeStorage = () => { try { return window.localStorage; } catch { return { getItem: () => null, setItem: () => {}, removeItem: () => {} }; } };
 
 /** Read once before the app starts. A slow or missing network falls back to this device's last copy, then the defaults. */
 export async function loadSettings({ fetcher = web, storage = safeStorage(), timeoutMs = 1500 } = {}) {
