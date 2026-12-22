@@ -14,7 +14,7 @@ export function tph(design) {
   <div class="tp-copy">
     <p class="tp-kicker" data-anim="fade">${c.name}${c.est ? ` &nbsp;/&nbsp; ${c.est}` : ''}</p>
     <h1 data-anim="rise">What will your impact be?</h1>
-    <p data-anim="rise">${c.name} exists to develop the whole athlete: skills, confidence and character, on the court and in the classroom.</p>
+    <p data-anim="rise">${c.name} exists to develop the whole athlete: skills, confidence and character, on the ${c.sport.surface} and in the classroom.</p>
     <div class="tp-btns" data-anim="rise">${btn('Find Your Team', 'w')}${btn('Register Today', 'c')}</div>
   </div>
 </section>
@@ -35,7 +35,7 @@ export function tph(design) {
 </section>
 <section class="tp-impact">
   <div class="tp-imp-top">
-    <div class="tp-imp-txt" data-anim="left"><small>Our impact</small><h2>Player success numbers</h2><p>What a season with ${c.name} adds up to, on the court and in the classroom.</p></div>
+    <div class="tp-imp-txt" data-anim="left"><small>Our impact</small><h2>Player success numbers</h2><p>What a season with ${c.name} adds up to, on the ${c.sport.surface} and in the classroom.</p></div>
     ${stat(3.6, '', 'Average GPA', 5, 1)}${stat(88, '%', 'On the honor roll', 1)}
   </div>
   <div class="tp-imp-row">${stat(150, '+', 'Players trained', 7)}${stat(80, '+', 'College commits', 2)}${stat(c.years, '', 'Seasons strong', 4)}${stat(25, '+', 'Teams', 9)}</div>
@@ -45,8 +45,8 @@ export function tph(design) {
   ${carousel(voices, 5, 'tp-car', false)}
 </section>
 <section class="tp-stories">
-  <div class="tp-stories-head"><div data-anim="left"><small>News &amp; stories</small><h2>At the ${c.sportLower === 'volleyball' ? 'gym' : 'club'}</h2></div><p data-anim="fade">Recaps, commitments and the people behind ${c.name}.</p></div>
-  ${c.sport.news.map((t, i) => `<article class="tp-story${i === 0 ? ' hot' : ''}" data-anim="rise"><div class="hz"><div class="ph" style="${c.bg(i + 6)}"></div></div><h3>${t}</h3><p>${['Dates, locations and what to bring. Every age group, every level.', 'The run, the matches that decided it and what comes next for the group.', 'How to sign up, which sessions fit which ages and when spots close.'][i]}</p></article>`).join('')}
+  <div class="tp-stories-head"><div data-anim="left"><small>News &amp; stories</small><h2>At the ${c.sport.venue}</h2></div><p data-anim="fade">Recaps, commitments and the people behind ${c.name}.</p></div>
+  ${c.sport.news.map((t, i) => `<article class="tp-story${i === 0 ? ' hot' : ''}" data-anim="rise"><div class="hz"><div class="ph" style="${c.bg(i + 6)}"></div></div><h3>${t}</h3><p>${['Dates, locations and what to bring. Every age group, every level.', `The run, the ${c.sport.contest} that decided it and what comes next for the group.`, 'How to sign up, which sessions fit which ages and when spots close.'][i]}</p></article>`).join('')}
 </section>
 <section class="tp-cta">
   ${slideshow(c, [7, 0])}
@@ -62,7 +62,7 @@ export function tph(design) {
       </div>
       <div class="tp-foot-cols">
         <div><h5>Get help</h5><p><b>General questions:</b> info@${c.handle}.com</p>${socials('tp-soc')}</div>
-        <div><h5>Find us</h5><p>Main gym and front office</p><div class="tp-map" aria-hidden="true">${ICON.pin}</div></div>
+        <div><h5>Find us</h5><p>Main ${c.sport.venue} and front office</p><div class="tp-map" aria-hidden="true">${ICON.pin}</div></div>
       </div>
     </div>
     <div class="tp-foot-spon"><h5>Partners &amp; sponsors</h5><div>${[1, 2, 3, 4, 5, 6].map(sponsor).join('')}</div></div>

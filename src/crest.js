@@ -1,6 +1,7 @@
 import { esc } from './escape.js';
 import { onColor, shade, contrast } from './color.js';
 import { MASCOT_ART } from './mascots.js';
+import { sportInfo } from './sports.js';
 
 const SKIP = new Set(['of', 'the', 'club', 'and', '&', 'a']);
 
@@ -11,11 +12,6 @@ export function initials(name) {
 
 /** Picked when a visitor uploads their own logo. Kept apart from the library indexes. */
 export const LOGO_CREST = 99;
-
-// Volleyball glyph drawn in a 24x24 box, stroked with currentColor.
-const GLYPHS = {
-  volleyball: '<circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M3.6 9c4 0 7 1.5 8.4 3M20.4 9c-3 1-6 3-7.5 7M7 19.5c1-3 3-5.5 5-7.5"/>',
-};
 
 const VARSITY = "Graduate, 'Alfa Slab One', 'Archivo Black', Georgia, serif";
 const WIDE = "Archivo, 'Archivo Black', 'Arial Black', sans-serif";
@@ -37,8 +33,8 @@ function paints(design) {
     full: esc(name.toUpperCase().slice(0, 30)),
     ring: esc(((t) => (t.length <= 24 ? t : words.slice(0, 2).join(' ').toUpperCase().slice(0, 24)))(words.join(' ').toUpperCase())),
     year: year ? `EST. ${year}` : '',
-    glyph: GLYPHS.volleyball,
-    sport: 'VOLLEYBALL',
+    glyph: sportInfo(design.sport).glyph,
+    sport: sportInfo(design.sport).label.toUpperCase(),
   };
 }
 

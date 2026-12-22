@@ -1,23 +1,9 @@
 import { esc } from '../escape.js';
+import { sportInfo } from '../sports.js';
 import { cssVars } from '../color.js';
 import { crestSVG, LOGO_CREST, isMascot } from '../crest.js';
 import { ASSET_BASE } from '../config.js';
 import { logoSrc } from '../logo.js';
-
-/*
- * Volleyball content (the customizer is volleyball-only). `programs` drive the main program tiles, `more` fills larger grids,
- * `camps` the camps & clinics row, `news` the news cards. Photos cycle when a grid needs more.
- */
-export const SPORT_INFO = {
-  volleyball: {
-    label: 'Volleyball',
-    photos: ['vb-spike', 'vb-block', 'vb-serve', 'vb-bench', 'vb-dig', 'vb-coach', 'vb-jump', 'vb-hold', 'vb-ready', 'vb-gym', 'vb-ball', 'vb-net', 'vb-dark'],
-    programs: ['Club Teams', 'Beach', 'Clinics', 'Summer Camps'],
-    more: ['Private Lessons', 'Tryouts', 'Rec League', 'Tournaments', 'Strength & Speed', 'College Recruiting'],
-    camps: ['Skills Clinics', 'Pre-Tryouts', 'Summer Camps', 'School Programs'],
-    news: ['Tryout dates are set for next season', 'Our 16s qualified for nationals', 'Beach registration opens this week'],
-  },
-};
 
 export const REGIONS = ['North', 'South', 'East', 'West', 'Central', 'Metro', 'Lakeside', 'Riverside', 'Valley', 'Coastal', 'Summit', 'Harbor'];
 
@@ -25,7 +11,7 @@ export const photo = (name) => `${ASSET_BASE}/photos/${name}.webp`;
 
 /** Everything a template needs, pre-escaped. */
 export function ctx(design) {
-  const sport = SPORT_INFO[design.sport] || SPORT_INFO.volleyball;
+  const sport = sportInfo(design.sport);
   const rawName = (design.name || '').trim() || 'Your Club Name';
   const yearMatch = /(19|20)\d{2}/.exec(design.est || '');
   const handle = rawName.replace(/[^A-Za-z0-9]+/g, '').toLowerCase() || 'yourclub';

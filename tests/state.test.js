@@ -23,9 +23,9 @@ describe('normalizeDesign', () => {
     const d = normalizeDesign({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
     expect(d).toMatchObject({ style: 'tnba', sport: 'volleyball', primary: '#112233', crest: 2 });
   });
-  it('exposes five styles and only volleyball', () => {
+  it('exposes five styles and the two sports', () => {
     expect(STYLES).toEqual(['fountain', 'nevada', 'bolts', 'tph', 'tnba']);
-    expect(SPORTS).toEqual(['volleyball']);
+    expect(SPORTS).toEqual(['volleyball', 'hockey']);
   });
 });
 

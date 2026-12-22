@@ -29,7 +29,7 @@ export function nevada(design) {
 <section class="nv-sports" data-zone="programs">
   <span class="nv-mark" aria-hidden="true">${c.crest('')}</span>
   <div class="nv-head"><h2 data-anim="left">${c.sportLabel} for All</h2>${c.crest('md')}</div>
-  <div class="nv-rule"><span data-anim="draw"></span><p data-anim="fade">From first serve to college showcase, ${c.name} has a place for every player. Find your program and register in minutes.</p></div>
+  <div class="nv-rule"><span data-anim="draw"></span><p data-anim="fade">From ${s.firstTime} to college showcase, ${c.name} has a place for every player. Find your program and register in minutes.</p></div>
   <div class="nv-grid">
     <div class="nv-tile intro" data-anim="zoom"><div class="ph" style="${c.bg(9)}"></div><h3>Current Programs</h3><p><b>Registration is open.</b> Spots fill fast, so lock yours in before tryouts.</p></div>
     ${tiles.map((pg, i) => `<div class="nv-tile hz" data-anim="zoom"><div class="ph" style="${c.bg(i + 1)}"></div><span>${pg}</span></div>`).join('')}
@@ -42,7 +42,7 @@ export function nevada(design) {
 <section class="nv-tickband">${ticker(`${c.sportLabel} &nbsp;•&nbsp; #${c.first}Pride &nbsp;•&nbsp; `, 'nv-tick')}</section>
 <section class="nv-about">
   <div class="nv-about-body">
-    <div class="txt" data-anim="left"><h2>About ${c.name}</h2><p>We develop confident athletes and good teammates. Our coaches meet players where they are and help them reach the next level, on the court and off it.</p><p>Every family gets one point of contact, clear schedules and a club that answers the phone.</p><a class="nv-btn ol">Our Mission <i>${ICON.arrow}</i></a></div>
+    <div class="txt" data-anim="left"><h2>About ${c.name}</h2><p>We develop confident athletes and good teammates. Our coaches meet players where they are and help them reach the next level, on the ${s.surface} and off it.</p><p>Every family gets one point of contact, clear schedules and a club that answers the phone.</p><a class="nv-btn ol">Our Mission <i>${ICON.arrow}</i></a></div>
     <div class="nv-stripes" aria-hidden="true"></div>
     <div class="ph" data-anim="kenburns" style="${c.bg(1)}"></div>
   </div>
@@ -61,7 +61,7 @@ export function nevada(design) {
 <footer class="nv-foot">
   <div class="nv-foot-logo">${c.crest('sm')}<span>${c.name}</span></div>
   <nav class="nv-foot-main"><a>Programs</a><a>Teams</a><a>Calendar</a><a>About</a></nav>
-  <nav class="nv-foot-sub"><a>Registration</a><a>Tryouts</a><a>Coaches</a><a>Field status</a><a>Policies</a></nav>
+  <nav class="nv-foot-sub"><a>Registration</a><a>Tryouts</a><a>Coaches</a><a>${s.venue[0].toUpperCase()}${s.venue.slice(1)} status</a><a>Policies</a></nav>
   ${socials('nv-foot-soc')}
   <div class="nv-foot-bar"><span>Account Login &nbsp;|&nbsp; Contact &nbsp;|&nbsp; Terms &nbsp;|&nbsp; Privacy</span>${c.credit}</div>
 </footer>`);

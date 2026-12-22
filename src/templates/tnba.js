@@ -13,7 +13,7 @@ export function tnba(design) {
   ${slideshow(c, [0, 6, 2])}
   <div class="tn-copy">
     <h1 data-anim="rise"><span>Greatness isn't born.</span><b>It's earned.</b></h1>
-    <p data-anim="rise">${c.name} provides year-round ${c.sportLower} programming for teams, athletes and coaches${c.est ? `, ${c.est.replace(/^est\.?\s*/i, 'since ')}` : ''}.</p>
+    <p data-anim="rise">${c.name} provides year-round ${c.sportLower} programming for teams, athletes and coaches${c.year ? `, since ${c.year}` : ''}.</p>
     <a class="tn-btn" data-anim="rise">Find a Program<i></i></a>
   </div>
 </section>

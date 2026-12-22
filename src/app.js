@@ -15,11 +15,15 @@ import { startErrorReporting } from './errors.js';
 import { startVitals } from './vitals.js';
 import { paletteSwatch, styleCard } from './swatch.js';
 import { preloadImages, revealWhenReady } from './boot.js';
-import { SAMPLES, attractShots, shotSrc } from './samples.js';
+import { samplesFor, attractShots, shotSrc } from './samples.js';
+import { sportInfo } from './sports.js';
+import { getSport, phoneUrl, armAdmin, showAdmin } from './admin.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 const mode = getMode(location.search, window.innerWidth, location.hash);
+const sport = getSport(location.search);
+const SAMPLES = samplesFor(sport);
 app.classList.add(`mode-${mode}`);
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('no-motion');
 
@@ -32,7 +36,7 @@ let stopReveal = () => {};
 let attractTimer = 0;
 
 const preview = mountPreview($('#preview'), { scroll: true });
-const flow = createFlow(update);
+const flow = createFlow(update, sport);
 // Live-event visibility: uncaught errors and iPhone tab crashes are logged to Supabase (client_errors).
 startErrorReporting({ mode, getStep: () => flow.step });
 if (mode === 'booth') startVitals({ mode, getStep: () => flow.step });
@@ -102,7 +106,7 @@ function renderPanel(step) {
       + `<div class="styles">${STYLES.map((s) => styleCard(s, d, TEMPLATE_META[s])).join('')}</div>`;
   } else if (step === 'name') {
     html = stepHeader(step, 'Put your name on it', 'Watch it land on your homepage as you type.')
-      + `<label class="field"><span>Club name</span><input id="f-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="48" placeholder="Lone Star Volleyball Club" value="${esc(d.name)}"></label>`
+      + `<label class="field"><span>Club name</span><input id="f-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="48" placeholder="${sportInfo(sport).placeholder}" value="${esc(d.name)}"></label>`
       + `<label class="field"><span>Your Est. line (optional)</span><input id="f-est" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="24" placeholder="Est. 2009" value="${esc(d.est)}"><small>A founding year or a short motto. It shows up in your hero.</small></label>`;
   } else if (step === 'colors') {
     html = stepHeader(step, 'Your club colors', 'Classic college pairs, or dial in your exact colors.')
@@ -144,7 +148,7 @@ function startAttract() {
   // Still images of the samples (see samples.js): the kiosk crossfades between them with a slow pan,
   // nothing is rebuilt, so the screen stays smooth on modest hardware.
   const box = $('#attract-preview');
-  if (!box.querySelector('.shot')) box.innerHTML = `<div class="shots">${attractShots(mode)}</div>`;
+  if (!box.querySelector('.shot')) box.innerHTML = `<div class="shots">${attractShots(mode, sport)}</div>`;
   const shots = [...box.querySelectorAll('.shot')];
   let k = 0;
   const caption = () => { $('#attract-cap').textContent = `${TEMPLATE_META[SAMPLES[k % SAMPLES.length].style].label} style, built by the Design Shop`; };
@@ -175,7 +179,7 @@ function startAttract() {
       }, 800);
     }, 6000);
   }
-  const qr = mode === 'booth' ? hooks.qr(new URL('./#phone', location.href).href) : '';
+  const qr = mode === 'booth' ? hooks.qr(phoneUrl(sport)) : '';
   const qrBox = $('#attract-qr');
   qrBox.hidden = !qr;
   if (qr) qrBox.innerHTML = `<div class="qr">${qr}</div><p>Point your camera here</p>`;
@@ -184,7 +188,7 @@ function startAttract() {
 // Start-screen copy from the canvas mockups: the booth hooks people walking past, the phone gets going.
 function setAttractCopy() {
   const booth = mode === 'booth';
-  $('#attract-eyebrow').textContent = booth ? 'The Design Shop, Booth 1105' : 'The Design Shop';
+  $('#attract-eyebrow').textContent = 'The Design Shop';
   $('#attract-title').textContent = booth ? "Your club's new website in 60 seconds." : "Build your club's website in 60 seconds.";
   $('#attract-lede').textContent = booth ? "Scan the code, pick a style, add your name and colors. It's yours to keep." : 'Pick a style, add your name and colors, and keep the link.';
   $('#start').textContent = booth ? 'Build it with us' : 'Start building';
@@ -492,6 +496,10 @@ document.addEventListener('paste', (e) => {
 $('#panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); flow.next(); } });
 
 hooks.idle(flow, mode);
+// Admin panel: hold the logo on the kiosk's start screen for two seconds, or open any link with ?admin=1.
+const openAdmin = () => showAdmin($('#admin'), sport);
+if (mode === 'booth') armAdmin($('#attract .la-logo'), openAdmin);
+if (new URLSearchParams(location.search).has('admin')) openAdmin();
 armFullscreen(document, mode);
 hooks.flush();
 update();
@@ -499,5 +507,5 @@ update();
 // shows the wrong copy, an empty preview or photos popping in. Phones only wait for fonts (memory).
 revealWhenReady([
   document.fonts ? document.fonts.ready : null,
-  preloadImages(shotSrc(mode).slice(0, 2), 2500),
+  preloadImages(shotSrc(mode, sport).slice(0, 2), 2500),
 ], 3000);

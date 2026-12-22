@@ -46,3 +46,13 @@ The booth kiosk has little graphics memory, so the kiosk build keeps its footpri
 
 Check it:
 `select created_at, kind, step, message from public.client_errors where mode = 'booth' order by created_at desc limit 30;`
+
+## Sports and the admin panel
+
+- Everything that changes per sport (words, photos, sample clubs, crest art) is in `src/sports.js`.
+- Direct links: `?sport=hockey`, `?mode=booth&sport=hockey`. No sport in the link means the one last set on that device, or volleyball.
+- Admin panel: hold the LeagueApps logo on the kiosk's start screen for two seconds, or open any link with `?admin=1`.
+  It switches the sport for that device, or resets it. It holds no visitor data and has no password.
+- To add a sport: add an entry in `src/sports.js`, 13 photos in `upload/photos`, build and serve `dist`,
+  run `python3 tools/capture_attract.py http://localhost:8793 <sport>`, then build again and run the tests.
+- Hockey photos: Adobe Stock and Unsplash files from the LeagueApps Stock Library (`tools/crop_hockey.py`).

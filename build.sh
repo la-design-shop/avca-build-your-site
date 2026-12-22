@@ -30,7 +30,7 @@ open(out + '/' + p, 'w').write(s)
 PY
 done
 cp assets/brand/*.svg "$OUT/assets/brand/"
-mkdir -p "$OUT/assets/app" "$OUT/assets/thumbs" "$OUT/assets/attract" && cp assets/app/*.png "$OUT/assets/app/" && cp assets/thumbs/*.webp "$OUT/assets/thumbs/" && cp assets/attract/*.webp "$OUT/assets/attract/" && cp manifest.webmanifest "$OUT/"
+mkdir -p "$OUT/assets/app" "$OUT/assets/thumbs" "$OUT/assets/attract" && cp assets/app/*.png "$OUT/assets/app/" && cp -r assets/thumbs/. "$OUT/assets/thumbs/" && cp -r assets/attract/. "$OUT/assets/attract/" && cp manifest.webmanifest "$OUT/"
 mkdir -p "$OUT/assets/fonts" && cp assets/fonts/*.woff2 "$OUT/assets/fonts/"
 mkdir -p "$OUT/photos" && cp upload/photos/*.webp "$OUT/photos/"
 

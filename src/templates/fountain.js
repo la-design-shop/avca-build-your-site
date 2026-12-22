@@ -1,24 +1,25 @@
 import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor } from './common.js';
+import { sportInfo } from '../sports.js';
 
 /**
  * Bold line + light line for the hero. A name that ends in its own descriptor is split there
  * ("Riverview" / "Volleyball Club"); otherwise the light line fills in what the name leaves out,
- * and never repeats "volleyball". `name` is already escaped.
+ * and never repeats the sport. `name` is already escaped.
  */
-export function heroLines(name) {
-  const m = /^(.+?)\s+((?:volleyball\s+)?(?:club|academy|association)|volleyball)$/i.exec(name);
+export function heroLines(name, sport = sportInfo()) {
+  const w = sport.label;
+  const m = new RegExp(`^(.+?)\\s+((?:${w}\\s+)?(?:club|academy|association)|${w})$`, 'i').exec(name);
   if (m) return [m[1], m[2]];
-  if (/volleyball/i.test(name)) return [name, ''];
-  if (/\b(club|academy|vbc|vc|association)\b/i.test(name)) return [name, 'Volleyball'];
-  return [name, 'Volleyball Club'];
+  if (new RegExp(w, 'i').test(name)) return [name, ''];
+  if (new RegExp(`\\b(club|academy|association|${sport.abbr})\\b`, 'i').test(name)) return [name, w];
+  return [name, `${w} Club`];
 }
 
 /** Classic: traditional club site with a centered crest, notched video band and a full sponsor + news footer run. */
 export function fountain(design) {
   const c = ctx(design);
   const s = c.sport;
-  const [lead, kind] = heroLines(c.name);
-  const ages = ['Ages 12U-18U', 'Ages 8U-11U', 'Ages 6U-10U', 'All ages'];
+  const [lead, kind] = heroLines(c.name, s);
   const card = (title, sub, i) => `<article class="fc-card" data-anim="rise"><div class="hz fc-ph"><div class="ph" style="${c.bg(i)}"></div></div><div class="fc-cap"><small>${sub}</small><h3>${title}</h3></div></article>`;
   const news = s.news.concat([`Meet our new ${c.sportLower} director`, 'Spring schedule is posted']).map((t, i) => `
     <article class="fc-news-card"><div class="hz fc-news-ph"><div class="ph" style="${c.bg(i + 4)}"></div></div><div class="fc-news-body"><h4>${t}</h4><small>${['Spotlight', 'Teams', 'Registration', 'Club news', 'Schedules'][i]} &nbsp;•&nbsp; ${c.name}</small></div><a class="fc-read">Read Article</a></article>`);
@@ -39,7 +40,7 @@ export function fountain(design) {
 <section class="fc-sec fc-progs" data-zone="programs">
   <div class="fc-head"><h2 data-anim="left">Our Programs</h2><span class="rule" data-anim="draw"></span>${c.crest('xs')}</div>
   <p class="fc-lead" data-anim="fade">Every level and every age, one club. Pick the program that fits your player and register in a few minutes.</p>
-  <div class="fc-cards">${s.programs.map((pg, i) => card(pg, ages[i], i)).join('')}</div>
+  <div class="fc-cards">${s.programs.map((pg, i) => card(pg, s.programAges[i], i)).join('')}</div>
 </section>
 <section class="fc-band">
   ${slideshow(c, [0, 2, 7])}
@@ -50,7 +51,7 @@ export function fountain(design) {
   <i class="fc-bar a" aria-hidden="true"></i><i class="fc-bar b" aria-hidden="true"></i><i class="fc-bar c" aria-hidden="true"></i>
   <div class="fc-head"><h2 data-anim="left">Camps &amp; Clinics</h2><span class="rule" data-anim="draw"></span></div>
   <p class="fc-lead" data-anim="fade">Sharpen skills between seasons with ${c.name} coaches. Small groups, real reps, every age.</p>
-  <div class="fc-cards">${s.camps.map((pg, i) => card(pg, ['Off-season', 'Spring', 'June to August', 'Partner schools'][i], i + 4)).join('')}</div>
+  <div class="fc-cards">${s.camps.map((pg, i) => card(pg, s.campTags[i], i + 4)).join('')}</div>
 </section>
 <section class="fc-sec fc-whosec">
   <i class="fc-bar d" aria-hidden="true"></i>
@@ -67,7 +68,7 @@ export function fountain(design) {
 <section class="fc-sec fc-partners">
   <small class="fc-eyebrow" data-anim="fade">Partnerships &amp; affiliations</small>
   <h2 data-anim="rise">${c.name} Partners &amp; Sponsors</h2>
-  <p data-anim="fade">The businesses and organizations that keep our fees low and our players on the ${c.sportLower === 'soccer' ? 'field' : 'court'}.</p>
+  <p data-anim="fade">The businesses and organizations that keep our fees low and our players on the ${s.surface}.</p>
   <div class="fc-label"><span>Partners &amp; sponsors</span><i data-anim="draw"></i></div>
   <div class="fc-logos">${[1, 2, 3, 4, 5].map((n) => `<div class="fc-logo" data-anim="rise">${sponsor(n)}<small>Partner</small></div>`).join('')}</div>
   <div class="fc-label"><span>Affiliate organizations</span><i data-anim="draw"></i></div>

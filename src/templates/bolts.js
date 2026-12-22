@@ -6,7 +6,6 @@ const SCHOOLS = [
   ['Bayside University', 'D1', 'B', '#c2581b'], ['Granite Tech', 'D2', 'G', '#4a4f57'], ['Ridgeway College', 'D1', 'R', '#5a2d82'],
   ['Westfield State', 'D2', 'W', '#1d3f8f'], ['Prairie University', 'D1', 'P', '#7a1f2b'],
 ];
-const PROS = [['Atlantic FC', 'Pro'], ['Metro United', 'Pro'], ['National Team', 'U20 camp'], ['Harbor SC', 'Coach']];
 const PLAYERS = ['Riley Adams', 'Casey Nguyen', 'Harper Lewis', 'Quinn Patel', 'Emery Scott', 'Rowan Diaz', 'Jordan Reyes', 'Avery Brooks', 'Maya Chen', 'Sofia Alvarez', 'Kendall Price', 'Tessa Morgan'];
 
 const split = (full) => {
@@ -21,9 +20,7 @@ const commit = (i, [school, level, mono, color], pro = false) => `
 export function bolts(design) {
   const c = ctx(design);
   const year = new Date().getFullYear();
-  const progs = [
-    ['Ages 3 to 7', c.sport.programs[2]], ['Ages 8 to 12', c.sport.programs[0]], ['High school', c.sport.programs[1]], ['All ages', c.sport.programs[3]],
-  ];
+  const progs = c.sport.pathway;
   const tags = ['Spotlight', 'Club news', 'General', 'Spotlight', 'Club news', 'General'];
   const stories = [...c.sport.news, ...c.sport.news].map((t, i) => `
     <article class="ok-story"><div class="hz ok-story-ph"><div class="ph" style="${c.bg(i + 2)}"></div></div><div class="ok-story-body"><p class="ok-meta"><b>${tags[i]}</b><span>${['Feb 12', 'Feb 9', 'Feb 3', 'Jan 28', 'Jan 21', 'Jan 14'][i]}, ${year}</span></p><h4>${t}</h4></div></article>`);
@@ -44,7 +41,7 @@ export function bolts(design) {
 <section class="ok-programs" data-zone="programs">
   <div class="ok-ph-head">
     <div data-anim="left"><small class="ok-eye">${c.sportLabel} pathways</small><h2><b>${c.first}</b> programs</h2></div>
-    <p data-anim="fade">Every player gets a clear next step, from first touches at age three to college showcases, with coaches who know their name.</p>
+    <p data-anim="fade">Every player gets a clear next step, from ${c.sport.firstTouch} to college showcases, with coaches who know their name.</p>
   </div>
   <div class="ok-tabs"><a class="on">Boys programs</a><a>Girls programs</a><a>Player development</a></div>
   <div class="ok-prog-row">${progs.map(([sub, name], i) => `
@@ -57,7 +54,7 @@ export function bolts(design) {
     <div class="ok-mcard" data-anim="left">
       <small class="ok-eye">Our mission</small>
       <h2>More than a club.</h2>
-      <p>${c.name} develops ${c.sportLower} players through honest coaching, real competition and a club that shows up for every family. We measure success by who our players become, on the court and off it.</p>
+      <p>${c.name} develops ${c.sportLower} players through honest coaching, real competition and a club that shows up for every family. We measure success by who our players become, on the ${c.sport.surface} and off it.</p>
       <a class="ok-arrowbtn c1">About the club<i>${ICON.arrow}</i></a>
     </div>
     <div class="ok-mphoto" data-anim="fade">${slideshow(c, [4, 9, 7], 'ok-mshow')}<span class="ok-arrows"><b class="l" data-go="prev" aria-label="Previous photo">${ICON.left}</b><b class="r" data-go="next" aria-label="Next photo">${ICON.right}</b></span></div>
@@ -73,7 +70,7 @@ export function bolts(design) {
   <div class="ok-commits">${SCHOOLS.map((s, i) => commit(i, s)).join('')}
   </div>
   <h3 class="ok-rule">Professional legacy<i data-anim="draw"></i></h3>
-  <div class="ok-commits">${PROS.map(([club, level], i) => commit(i + 8, [club, level, club[0], '#111'], true)).join('')}
+  <div class="ok-commits">${c.sport.pros.map(([club, level], i) => commit(i + 8, [club, level, club[0], '#111'], true)).join('')}
   </div>
 </section>
 <section class="ok-stories">

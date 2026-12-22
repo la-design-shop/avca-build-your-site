@@ -132,3 +132,7 @@
   .tn-social { grid-template-columns: 1fr; padding: 50px 18px 50px 28px; } .tn-post b { font-size: 17px; padding: 8px; }
   .tn-foot { padding: 30px 18px 16px; } .tn-foot-cols { grid-template-columns: 1fr 1fr; } .tn-foot-bar { flex-direction: column; gap: 10px; align-items: flex-start; }
 }
+
+/* Pale photos (ice, a bright gym) would hide the white year without this. */
+.tpl-tnba .tn-cl.d::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0) 65%); pointer-events: none; }
+.tpl-tnba .tn-cl.d .tn-est { z-index: 1; }

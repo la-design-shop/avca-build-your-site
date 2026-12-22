@@ -16,9 +16,11 @@ export const CAMERA = {
 
 const EMPTY_LEAD = { name: '', email: '', club: '', role: '', size: '', platform: '', websiteToday: '', timing: '', wantsDemo: true, website: '' };
 
-export function createFlow(onChange = () => {}) {
+/** `sport` is set for the whole device (see admin.js), so it survives the reset between visitors. */
+export function createFlow(onChange = () => {}, sport = DEFAULT_DESIGN.sport) {
   let i = 0;
-  let design = { ...DEFAULT_DESIGN };
+  const fresh = () => normalizeDesign({ ...DEFAULT_DESIGN, sport });
+  let design = fresh();
   let lead = { ...EMPTY_LEAD };
   const emit = () => onChange(api);
   const canLeave = () => STEPS[i] !== 'name' || design.name.trim().length > 0;
@@ -33,7 +35,7 @@ export function createFlow(onChange = () => {}) {
     go(step) { const k = STEPS.indexOf(step); if (k >= 0) { i = k; emit(); } },
     set(patch) { design = normalizeDesign({ ...design, ...patch }); emit(); },
     setLead(patch) { lead = { ...lead, ...patch }; },
-    reset() { i = 0; design = { ...DEFAULT_DESIGN }; lead = { ...EMPTY_LEAD }; emit(); },
+    reset() { i = 0; design = fresh(); lead = { ...EMPTY_LEAD }; emit(); },
   };
   return api;
 }

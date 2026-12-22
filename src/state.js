@@ -1,8 +1,9 @@
+import { SPORT_IDS } from './sports.js';
 import { isLogoValue } from './logo.js';
 import { MARKS, LOGO_CREST } from './crest.js';
 
 export const STYLES = ['fountain', 'nevada', 'bolts', 'tph', 'tnba'];
-export const SPORTS = ['volleyball'];
+export const SPORTS = SPORT_IDS;
 
 export const DEFAULT_DESIGN = Object.freeze({
   style: 'fountain',
