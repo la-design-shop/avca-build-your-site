@@ -18,6 +18,8 @@
 .nv-hero-inner { position: relative; z-index: 2; max-width: 1000px; padding: 110px 40px 0; }
 .nv-est { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: .3em; color: var(--c2); }
 .nv-hero h1 { font-size: clamp(56px, 7.8cqi, 120px); line-height: .9; text-wrap: balance; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
+.nv-hero h1 b { display: block; font-weight: 400; }
+.nv-hero h1 span { display: block; margin-top: .12em; padding-left: .22em; font-size: .5em; letter-spacing: .22em; }
 .nv-hero-inner > p:not(.nv-est) { font-size: 20px; max-width: 640px; margin: 16px auto 26px; opacity: .95; }
 .nv-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 .nv-btn { display: inline-flex; align-items: center; gap: 20px; padding-left: 20px; background: var(--c1); color: var(--on1); border: 2px solid color-mix(in srgb, var(--on1) 65%, transparent); font-size: 20px; transition: background .25s, color .25s; }

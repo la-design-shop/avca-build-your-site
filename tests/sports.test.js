@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { SPORT_INFO, SPORT_IDS } from '../src/sports.js';
 import { STYLES, DEFAULT_DESIGN, normalizeDesign } from '../src/state.js';
 import { renderHome } from '../src/templates/index.js';
-import { heroLines } from '../src/templates/fountain.js';
+import { heroLines } from '../src/templates/common.js';
 import { crestSVG, MARKS } from '../src/crest.js';
 import { encodeDesign, decodeDesign } from '../src/share.js';
 import { samplesFor, shotSrc } from '../src/samples.js';
@@ -46,7 +46,7 @@ describe('sports', () => {
   it('splits hockey names for the Classic headline without repeating the sport', () => {
     expect(heroLines('Cedar Ridge Hockey Club', SPORT_INFO.hockey)).toEqual(['Cedar Ridge', 'Hockey Club']);
     expect(heroLines('Lakeside HC', SPORT_INFO.hockey)).toEqual(['Lakeside HC', 'Hockey']);
-    expect(heroLines('Lakeside Wolves', SPORT_INFO.hockey)).toEqual(['Lakeside Wolves', 'Hockey Club']);
+    expect(heroLines('Lakeside Wolves', SPORT_INFO.hockey)).toEqual(['Lakeside Wolves', 'Hockey']);
   });
   it('keeps the sport on the take-home link', () => {
     expect(decodeDesign(encodeDesign(design('hockey'))).sport).toBe('hockey');

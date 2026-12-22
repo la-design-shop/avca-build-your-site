@@ -13,6 +13,7 @@
 .tn-hero .bg-show > i { filter: grayscale(1) contrast(1.12); }
 .tn-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.62) 45%, rgba(0,0,0,.18)); }
 .tn-copy { position: relative; z-index: 2; padding: 0 70px 60px; max-width: 1000px; }
+.tn-hero h1 { text-wrap: balance; }
 .tn-hero h1 span { display: block; font-family: 'Oswald', sans-serif; font-weight: 200; font-size: clamp(46px, 6.4cqi, 96px); line-height: 1; letter-spacing: -.01em; }
 .tn-hero h1 b { display: block; font-weight: 400; font-size: clamp(60px, 8.2cqi, 124px); line-height: .92; }
 .tn-copy > p { font-size: 23px; margin: 22px 0 30px; max-width: 660px; line-height: 1.2; }

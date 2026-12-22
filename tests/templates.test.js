@@ -78,11 +78,11 @@ describe('elite style follows the Oakwood layout', () => {
   });
 });
 
-describe('Classic hero headline', () => {
-  const h1 = (name) => {
+describe('hero headline: club name over the sport, in every style', () => {
+  const h1 = (name, style = 'fountain', sport = 'volleyball') => {
     const box = document.createElement('div');
-    box.innerHTML = renderHome({ ...base, style: 'fountain', name });
-    const el = box.querySelector('.fc-hero h1');
+    box.innerHTML = renderHome({ ...base, style, name, sport });
+    const el = box.querySelector('[data-zone="hero"] h1');
     return [el.querySelector('b').textContent, (el.querySelector('span') || { textContent: '' }).textContent];
   };
   it('splits a name that already says what it is', () => {
@@ -92,7 +92,20 @@ describe('Classic hero headline', () => {
   });
   it('adds the missing part for short names', () => {
     expect(h1('Cedar Ridge VBC')).toEqual(['Cedar Ridge VBC', 'Volleyball']);
-    expect(h1('Harbor City Elite')).toEqual(['Harbor City Elite', 'Volleyball Club']);
+    expect(h1('Harbor City Elite')).toEqual(['Harbor City Elite', 'Volleyball']);
+    expect(h1('Riverview Club')).toEqual(['Riverview Club', 'Volleyball']);
+  });
+  it('uses the same two lines in all five styles, for both sports, with no slogan', () => {
+    for (const style of STYLES) {
+      expect(h1('Lakeside Wolves', style, 'hockey'), style).toEqual(['Lakeside Wolves', 'Hockey']);
+      expect(h1('', style, 'hockey'), style).toEqual(['Your Club Name', 'Hockey']);
+      expect(h1('Summit Volleyball Academy', style), style).toEqual(['Summit', 'Volleyball Academy']);
+      const box = document.createElement('div');
+      box.innerHTML = renderHome({ ...base, style, name: 'Lakeside Wolves', sport: 'hockey' });
+      const hero = box.querySelector('[data-zone="hero"]');
+      hero.querySelectorAll('header').forEach((h) => h.remove());
+      expect(hero.textContent.match(/Lakeside Wolves/g), style).toHaveLength(1);
+    }
   });
   it('never says volleyball twice', () => {
     expect(h1('Volleyball Club of Austin')).toEqual(['Volleyball Club of Austin', '']);

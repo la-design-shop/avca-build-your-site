@@ -65,3 +65,14 @@
   .site [data-anim], .site .bg-show > i { animation: none !important; transition: none !important; }
   .site [data-anim]:not([data-anim="slideshow"]):not([data-anim="carousel"]) { opacity: 1 !important; transform: none !important; }
 }
+
+/* Hero headline: long club names step down a size so they stay inside the hero. */
+.tpl-tnba .hero-name.long b { font-size: clamp(48px, 5.6cqi, 84px); }
+.tpl-tnba .hero-name.long span { font-size: clamp(38px, 4.4cqi, 66px); }
+.tpl-bolts .hero-name.long { font-size: clamp(40px, 5.8cqi, 84px); }
+.tpl-tph .hero-name.long { font-size: clamp(38px, 5cqi, 74px); }
+@container (max-width: 700px) {
+  .tpl-tph .hero-name { font-size: 40px; }
+  .tpl-bolts .hero-name { font-size: 42px; }
+  .tpl-tph .hero-name.long, .tpl-bolts .hero-name.long { font-size: 36px; }
+}

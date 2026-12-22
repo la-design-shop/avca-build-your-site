@@ -1,4 +1,4 @@
-import { ctx, wrap, ICON, carousel, slideshow, socials, REGIONS } from './common.js';
+import { ctx, wrap, heroName, ICON, carousel, slideshow, socials, REGIONS } from './common.js';
 
 // Sample schools for the commit cards: invented names, a monogram tile each.
 const SCHOOLS = [
@@ -28,15 +28,15 @@ export function bolts(design) {
 <section class="ok-hero" data-zone="hero">
   ${slideshow(c, [0, 3, 6], 'ok-bg')}
   <header class="ok-head">
-    <div class="ok-nav" data-zone="nav">${c.crest('sm')}<nav><a>Regions</a><a>Boys</a><a>Girls</a><a>Camps &amp; clinics</a><a>Our club</a><a>Events</a><a>Community</a></nav><span class="ok-sp"></span><a class="ok-join">Join ${c.first}</a><a class="ok-login">${ICON.arrow} Login</a><a class="ok-burger" aria-label="Menu">${ICON.menu}</a></div>
+    <div class="ok-nav" data-zone="nav">${c.crest('sm')}<nav><a>Regions</a><a>Boys</a><a>Girls</a><a>Camps &amp; clinics</a><a>Our club</a><a>Events</a><a>Community</a></nav><span class="ok-sp"></span><a class="ok-join">Join ${c.short}</a><a class="ok-login">${ICON.arrow} Login</a><a class="ok-burger" aria-label="Menu">${ICON.menu}</a></div>
     <p class="ok-announce">Tryouts for next season open soon. Register to get the dates first.</p>
   </header>
   <div class="ok-copy">
     ${c.est ? `<p class="ok-est" data-anim="fade">${c.est}</p>` : ''}
-    <h1 data-anim="rise"><span class="lt">Play for</span> <span class="hv">${c.name}</span></h1>
+    ${heroName(c)}
     <p class="ok-tag" data-anim="fade"><b>Tradition of development.</b> Commitment to excellence.</p>
   </div>
-  <div class="ok-btns" data-anim="rise"><a class="ok-bx c1">Who we are<i>${ICON.plus}</i></a><a class="ok-bx dk">Join ${c.first}<i>${ICON.plus}</i></a></div>
+  <div class="ok-btns" data-anim="rise"><a class="ok-bx c1">Who we are<i>${ICON.plus}</i></a><a class="ok-bx dk">Join ${c.short}<i>${ICON.plus}</i></a></div>
 </section>
 <section class="ok-programs" data-zone="programs">
   <div class="ok-ph-head">

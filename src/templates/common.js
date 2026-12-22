@@ -19,6 +19,7 @@ export function ctx(design) {
     d: design,
     name: esc(rawName),
     first: esc(rawName.split(' ')[0]),
+    short: (design.name || '').trim() ? esc(rawName.split(' ')[0]) : 'Your Club', // for buttons
     handle: esc(handle),
     est: esc((design.est || '').trim()),
     year: yearMatch ? yearMatch[0] : '',
@@ -36,6 +37,23 @@ export function ctx(design) {
     bg: (i) => `background-image:url(${photo(sport.photos[((i % sport.photos.length) + sport.photos.length) % sport.photos.length])})`,
   };
 }
+
+/**
+ * The hero's two lines: club name, then sport. A name that already ends in the sport is split there
+ * ("Riverview" / "Volleyball Club"), and the sport is never said twice. `name` is already escaped.
+ */
+export function heroLines(name, sport = sportInfo()) {
+  const w = sport.label;
+  const m = new RegExp(`^(.+?)\\s+(${w}(?:\\s+(?:club|academy|association))?)$`, 'i').exec(name);
+  if (m) return [m[1], m[2]];
+  return new RegExp(w, 'i').test(name) ? [name, ''] : [name, w];
+}
+
+/** The headline every style uses; each style's CSS sets its own type. */
+export const heroName = (c) => {
+  const [lead, kind] = heroLines(c.name, c.sport);
+  return `<h1 class="hero-name${lead.length > 24 ? ' long' : ''}" data-anim="rise"><b>${lead}</b>${kind ? `<span>${kind}</span>` : ''}</h1>`;
+};
 
 export const wrap = (style, c, inner) => `<div class="site tpl-${style}" style="${c.vars}">${inner}</div>`;
 

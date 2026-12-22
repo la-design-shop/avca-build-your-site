@@ -26,6 +26,8 @@
 .tp-copy { position: relative; z-index: 2; padding: 0 70px; max-width: 1180px; }
 .tp-kicker { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .tpl-tph h1 { font-size: clamp(56px, 6.4cqi, 96px); line-height: .9; margin: 12px 0 20px; text-wrap: balance; }
+.tpl-tph h1 b { display: block; font-weight: 900; }
+.tpl-tph h1 span { display: block; font-weight: 300; }
 .tp-copy > p:not(.tp-kicker) { font-size: 18px; max-width: 620px; opacity: .95; margin-bottom: 30px; }
 
 /* split with vertical panels */

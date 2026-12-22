@@ -1,4 +1,4 @@
-import { ctx, wrap, ICON, slideshow, carousel, socials, sponsor } from './common.js';
+import { ctx, wrap, heroName, ICON, slideshow, carousel, socials, sponsor } from './common.js';
 
 /** Academy: wide type, mission up front, angled panels, numbers over photos and a closing call to action. */
 export function tph(design) {
@@ -12,9 +12,9 @@ export function tph(design) {
 <section class="tp-hero" data-zone="hero">
   ${slideshow(c, [2, 6, 7])}
   <div class="tp-copy">
-    <p class="tp-kicker" data-anim="fade">${c.name}${c.est ? ` &nbsp;/&nbsp; ${c.est}` : ''}</p>
-    <h1 data-anim="rise">What will your impact be?</h1>
-    <p data-anim="rise">${c.name} exists to develop the whole athlete: skills, confidence and character, on the ${c.sport.surface} and in the classroom.</p>
+    ${c.est ? `<p class="tp-kicker" data-anim="fade">${c.est}</p>` : ''}
+    ${heroName(c)}
+    <p data-anim="rise">We develop the whole athlete: skills, confidence and character, on the ${c.sport.surface} and in the classroom.</p>
     <div class="tp-btns" data-anim="rise">${btn('Find Your Team', 'w')}${btn('Register Today', 'c')}</div>
   </div>
 </section>

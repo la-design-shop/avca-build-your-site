@@ -19,7 +19,7 @@ export const SPORT_INFO = {
     news: ['Tryout dates are set for next season', 'Our 16s qualified for nationals', 'Beach registration opens this week'],
     pros: [['Atlantic Pro Volleyball', 'Pro'], ['Metro Volleyball', 'Pro'], ['National Team', 'U20 camp'], ['Harbor Pro Club', 'Coach']],
     surface: 'court', venue: 'gym', contest: 'matches', firstTime: 'first serve', firstTouch: 'first touches',
-    abbr: 'vbc|vc', placeholder: 'Lone Star Volleyball Club',
+    placeholder: 'Lone Star Volleyball Club',
     glyph: '<circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M3.6 9c4 0 7 1.5 8.4 3M20.4 9c-3 1-6 3-7.5 7M7 19.5c1-3 3-5.5 5-7.5"/>',
     samples: [
       { style: 'fountain', name: 'Cedar Ridge VBC', est: 'Est. 2014', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },
@@ -42,7 +42,7 @@ export const SPORT_INFO = {
     news: ['Tryout dates are set for next season', 'Our 14U team is headed to nationals', 'Learn to Play registration opens this week'],
     pros: [['Atlantic Hockey Club', 'Pro'], ['Metro Hockey', 'Pro'], ['National Team', 'U20 camp'], ['Harbor Juniors', 'Coach']],
     surface: 'ice', venue: 'rink', contest: 'games', firstTime: 'first stride', firstTouch: 'first strides',
-    abbr: 'hc|yha|aaa', placeholder: 'Lone Star Hockey Club',
+    placeholder: 'Lone Star Hockey Club',
     glyph: '<path d="M4.5 3l9.2 13.6c.7 1 1.7 1.4 2.9 1.4H20M19.5 3l-9.2 13.6c-.7 1-1.7 1.4-2.9 1.4H4"/><ellipse cx="12" cy="20.5" rx="2.8" ry="1.1" fill="currentColor"/>',
     samples: [
       { style: 'fountain', name: 'Cedar Ridge Hockey', est: 'Est. 2014', primary: '#0F5132', secondary: '#F2C14E', crest: 4 },

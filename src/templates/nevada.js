@@ -1,4 +1,4 @@
-import { ctx, wrap, ticker, ICON, slideshow, carousel, socials } from './common.js';
+import { ctx, wrap, heroName, ticker, ICON, slideshow, carousel, socials } from './common.js';
 
 /** Showcase: bright, photo-first, multi-program club site with a tabbed crest nav and a deep footer. */
 export function nevada(design) {
@@ -20,7 +20,7 @@ export function nevada(design) {
   ${slideshow(c, [0, 4, 6])}
   <div class="nv-hero-inner">
     ${c.est ? `<p class="nv-est" data-anim="fade">${c.est}</p>` : ''}
-    <h1 data-anim="rise">${c.name}</h1>
+    ${heroName(c)}
     <p data-anim="rise">Year-round ${c.sportLower} for every age and every level, built around great coaching and a club that feels like family.</p>
     <div class="nv-btns" data-anim="rise"><a class="nv-btn">View Our Programs <i>${ICON.arrow}</i></a><a class="nv-btn">All Registrations <i>${ICON.info}</i></a></div>
     <span class="nv-down">${ICON.chevrons}</span>

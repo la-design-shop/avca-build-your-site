@@ -7,7 +7,7 @@
 
 /* hero */
 .ok-hero { position: relative; height: 1000px; color: #fff; background: #111; }
-.ok-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 42%, transparent 70%), linear-gradient(90deg, rgba(0,0,0,.35), transparent 55%); }
+.ok-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.42) 48%, rgba(0,0,0,.1) 78%), linear-gradient(90deg, rgba(0,0,0,.5), transparent 65%); }
 .ok-head { position: absolute; z-index: 3; top: 32px; left: 30px; right: 30px; }
 .ok-nav { display: flex; align-items: center; gap: 30px; height: 84px; padding: 0 20px 0 22px; background: #fff; color: var(--ink); border-radius: 4px 4px 0 0; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
 .ok-nav .crest-wrap { width: 74px; height: 74px; }
@@ -24,8 +24,8 @@
 .ok-copy { position: absolute; z-index: 2; left: 38px; bottom: 196px; max-width: 1180px; }
 .ok-est { text-transform: uppercase; font-size: 24px; font-weight: 800; font-stretch: 125%; letter-spacing: .02em; margin: 0 0 22px 12px; }
 .tpl-bolts h1 { font-size: clamp(56px, 7.4cqi, 106px); line-height: .9; text-wrap: balance; }
-.tpl-bolts h1 .lt { display: block; font-weight: 300; font-style: italic; letter-spacing: -.03em; }
-.tpl-bolts h1 .hv { font-weight: 900; }
+.tpl-bolts h1 span { display: block; font-weight: 300; font-style: italic; letter-spacing: -.03em; }
+.tpl-bolts h1 b { display: block; font-weight: 900; }
 .ok-tag { margin: 26px 0 0 6px; font-size: 20px; font-weight: 300; text-transform: uppercase; letter-spacing: .01em; font-stretch: 112%; }
 .ok-tag b { font-weight: 800; }
 .ok-btns { position: absolute; z-index: 2; left: 36px; bottom: 0; display: flex; gap: 6px; }

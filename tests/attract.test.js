@@ -6,7 +6,7 @@ describe('start screen samples are still images', () => {
     const box = document.createElement('div');
     box.innerHTML = attractShots('booth');
     const imgs = [...box.querySelectorAll('img.shot')];
-    expect(imgs.map((i) => i.dataset.src)).toEqual(samplesFor().map((s) => `assets/attract/${s.style}.webp?v=2`));
+    expect(imgs.map((i) => i.dataset.src)).toEqual(samplesFor().map((s) => `assets/attract/${s.style}.webp?v=3`));
     expect(box.querySelector('.pv, .pv-canvas')).toBeNull();
     expect(imgs[0].classList.contains('on')).toBe(true);
   });
@@ -19,10 +19,10 @@ describe('start screen samples are still images', () => {
   it('phones show a single phone-width image', () => {
     const box = document.createElement('div');
     box.innerHTML = attractShots('phone');
-    expect([...box.querySelectorAll('img.shot')].map((i) => i.getAttribute('src'))).toEqual(['assets/attract/phone.webp?v=2']);
+    expect([...box.querySelectorAll('img.shot')].map((i) => i.getAttribute('src'))).toEqual(['assets/attract/phone.webp?v=3']);
   });
   it('names the first images so the kiosk can load them before showing', () => {
     expect(shotSrc('booth')).toHaveLength(samplesFor().length);
-    expect(shotSrc('phone')).toEqual(['assets/attract/phone.webp?v=2']);
+    expect(shotSrc('phone')).toEqual(['assets/attract/phone.webp?v=3']);
   });
 });
