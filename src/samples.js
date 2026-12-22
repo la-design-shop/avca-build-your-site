@@ -12,7 +12,7 @@ export const samplesFor = (sport = DEFAULT_SPORT) => {
 
 export const shotSrc = (mode, sport = DEFAULT_SPORT) => {
   const dir = `assets/attract/${sportInfo(sport).assetDir}`;
-  return mode === 'phone' ? [`${dir}phone.webp?v=3`] : samplesFor(sport).map((s) => `${dir}${s.style}.webp?v=3`);
+  return mode === 'phone' ? [`${dir}phone.webp?v=4`] : samplesFor(sport).map((s) => `${dir}${s.style}.webp?v=4`);
 };
 
 // Only the image on screen and the next one get a src; the rest load as the slideshow reaches them and are

@@ -3,6 +3,12 @@
   "installCommand": "echo prebuilt",
   "buildCommand": "echo prebuilt",
   "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/settings",
+      "destination": "/settings.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

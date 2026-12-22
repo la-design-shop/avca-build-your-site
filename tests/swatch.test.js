@@ -26,7 +26,7 @@ describe('style card', () => {
     const box = document.createElement('div');
     box.innerHTML = styleCard('nevada', { style: 'nevada' }, { label: 'Showcase', blurb: 'Bright' });
     const img = box.querySelector('.thumb img');
-    expect(img.getAttribute('src')).toBe('assets/thumbs/nevada.webp?v=2');
+    expect(img.getAttribute('src')).toBe('assets/thumbs/nevada.webp?v=3');
     expect(box.querySelector('.pv, .pv-canvas')).toBeNull();
     expect(box.querySelector('button').getAttribute('aria-pressed')).toBe('true');
   });

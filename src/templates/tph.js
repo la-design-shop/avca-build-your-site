@@ -10,7 +10,7 @@ export function tph(design) {
 <div class="tp-util"><a>Parents</a><a>Alumni</a><a>Shop</a><a>Contact</a></div>
 <header class="tp-nav" data-zone="nav">${c.crest('sm')}<span class="tp-word">${c.name}</span><nav><a>Find Your Team</a><a>Programs</a><a>Training</a><a>Recruiting</a><a>About</a></nav><a class="tp-apply">Apply Today</a></header>
 <section class="tp-hero" data-zone="hero">
-  ${slideshow(c, [2, 6, 7])}
+  ${slideshow(c, c.sport.heroes.tph)}
   <div class="tp-copy">
     ${c.est ? `<p class="tp-kicker" data-anim="fade">${c.est}</p>` : ''}
     ${heroName(c)}

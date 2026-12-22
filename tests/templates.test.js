@@ -42,8 +42,8 @@ describe('templates', () => {
     const all = STYLES.map((s) => renderHome({ ...base, style: s })).join(' ');
     expect(all).not.toMatch(/Nevada|Bolts|Fountain City|TPH|TNBA|Basketball Academy/);
   });
-  it('always builds a volleyball site, whatever sport a link carries', () => {
-    const html = renderHome({ ...base, sport: 'soccer' });
+  it('falls back to volleyball for a sport it does not know', () => {
+    const html = renderHome({ ...base, sport: 'curling' });
     expect(html).toContain('/photos/vb-');
     expect(html).not.toContain('/photos/sc-');
     expect(html).not.toMatch(/soccer|basketball|lacrosse|baseball/i);
@@ -95,7 +95,7 @@ describe('hero headline: club name over the sport, in every style', () => {
     expect(h1('Harbor City Elite')).toEqual(['Harbor City Elite', 'Volleyball']);
     expect(h1('Riverview Club')).toEqual(['Riverview Club', 'Volleyball']);
   });
-  it('uses the same two lines in all five styles, for both sports, with no slogan', () => {
+  it('uses the same two lines in all five styles, with no slogan', () => {
     for (const style of STYLES) {
       expect(h1('Lakeside Wolves', style, 'hockey'), style).toEqual(['Lakeside Wolves', 'Hockey']);
       expect(h1('', style, 'hockey'), style).toEqual(['Your Club Name', 'Hockey']);

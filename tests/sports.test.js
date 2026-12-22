@@ -10,25 +10,33 @@ import { samplesFor, shotSrc } from '../src/samples.js';
 import { createFlow } from '../src/flow.js';
 
 const design = (sport, over = {}) => ({ ...DEFAULT_DESIGN, sport, name: 'Lone Star', ...over });
-const OTHER = { volleyball: /hockey|\brink\b|\bice\b|skat|puck/i, hockey: /volleyball|\bcourt\b|\bgym\b|\bserve\b|beach/i };
+const WORDS = {
+  volleyball: /volleyball|serve|beach/i, baseball: /baseball|softball|t-ball|ballpark|pitch(ing)?|hitting/i,
+  basketball: /basketball|dribbl|3v3/i, soccer: /soccer|futsal|kick/i, lacrosse: /lacrosse|face-off|ground ball/i, hockey: /hockey|rink|ice|skat|puck/i,
+};
+const others = (sport) => Object.entries(WORDS).filter(([id]) => id !== sport).map(([, re]) => re);
 
 describe('sports', () => {
-  it('offers volleyball and hockey, volleyball first', () => {
-    expect(SPORT_IDS).toEqual(['volleyball', 'hockey']);
+  it('offers the six sports, volleyball first', () => {
+    expect(SPORT_IDS).toEqual(['volleyball', 'baseball', 'basketball', 'soccer', 'lacrosse', 'hockey']);
   });
-  for (const sport of ['volleyball', 'hockey']) {
+  for (const sport of SPORT_IDS) {
+    it(`${sport}: every style opens on its own photo`, () => {
+      const leads = STYLES.map((style) => /bg-show[^>]*><i class="on" style="[^"]*photos\/([a-z-]+)\.webp/.exec(renderHome(design(sport, { style })))[1]);
+      expect(new Set(leads).size, leads.join()).toBe(STYLES.length);
+    });
     it(`${sport}: every style uses only its own words and photos`, () => {
       const own = SPORT_INFO[sport].photos[0].slice(0, 3);
       for (const style of STYLES) {
         const html = renderHome(design(sport, { style }));
-        expect(html, style).not.toMatch(OTHER[sport]);
+        others(sport).forEach((re) => expect(html, style).not.toMatch(re));
         const used = [...html.matchAll(/photos\/([a-z]{2}-)/g)].map((m) => m[1]);
         expect(used.length).toBeGreaterThan(5);
         expect(new Set(used)).toEqual(new Set([own]));
       }
     });
     it(`${sport}: every mark avoids the other sport's name`, () => {
-      MARKS.forEach((_, i) => expect(crestSVG(design(sport), i)).not.toMatch(OTHER[sport]));
+      MARKS.forEach((_, i) => others(sport).forEach((re) => expect(crestSVG(design(sport), i)).not.toMatch(re)));
     });
     it(`${sport}: has all photos, sample images and style thumbnails on disk`, () => {
       SPORT_INFO[sport].photos.forEach((p) => expect(existsSync(`upload/photos/${p}.webp`), p).toBe(true));
@@ -40,8 +48,8 @@ describe('sports', () => {
       expect(samplesFor(sport).every((s) => s.sport === sport)).toBe(true);
     });
   }
-  it('draws a different ball or puck on the crests', () => {
-    expect(crestSVG(design('hockey'), 0)).not.toBe(crestSVG(design('volleyball'), 0));
+  it('draws a different ball, stick or puck on the crests', () => {
+    expect(new Set(SPORT_IDS.map((s) => crestSVG(design(s), 0))).size).toBe(SPORT_IDS.length);
   });
   it('splits hockey names for the Classic headline without repeating the sport', () => {
     expect(heroLines('Cedar Ridge Hockey Club', SPORT_INFO.hockey)).toEqual(['Cedar Ridge', 'Hockey Club']);

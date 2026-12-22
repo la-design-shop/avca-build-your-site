@@ -22,6 +22,13 @@ describe('which sport this device runs', () => {
 });
 
 describe('applying a sport', () => {
+  it('can go back to following the settings page', async () => {
+    const s = store({ [SPORT_KEY]: 'hockey' }); s.removeItem = (k) => s.setItem(k, null); const go = vi.fn();
+    expect(await applySport(null, { storage: s, href: 'https://x.app/?mode=booth&sport=hockey', canReach: async () => true, go })).toBe(true);
+    expect(s.getItem(SPORT_KEY)).toBe(null);
+    expect(go).toHaveBeenCalledWith('https://x.app/?mode=booth');
+    expect(phoneUrl(null, 'https://x.app/?mode=booth')).toBe('https://x.app/#phone');
+  });
   it('saves it and reloads into it', async () => {
     const s = store(); const go = vi.fn();
     expect(await applySport('hockey', { storage: s, href: 'https://x.app/?mode=booth', canReach: async () => true, go })).toBe(true);

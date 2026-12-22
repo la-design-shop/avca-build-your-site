@@ -20,12 +20,12 @@ describe('normalizeDesign', () => {
     expect(d.est).toHaveLength(24);
   });
   it('keeps valid values', () => {
-    const d = normalizeDesign({ style: 'tnba', sport: 'soccer', primary: '#112233', crest: 2 });
+    const d = normalizeDesign({ style: 'tnba', sport: 'curling', primary: '#112233', crest: 2 });
     expect(d).toMatchObject({ style: 'tnba', sport: 'volleyball', primary: '#112233', crest: 2 });
   });
-  it('exposes five styles and the two sports', () => {
+  it('exposes five styles and the six sports', () => {
     expect(STYLES).toEqual(['fountain', 'nevada', 'bolts', 'tph', 'tnba']);
-    expect(SPORTS).toEqual(['volleyball', 'hockey']);
+    expect(SPORTS).toEqual(['volleyball', 'baseball', 'basketball', 'soccer', 'lacrosse', 'hockey']);
   });
 });
 

@@ -10,7 +10,7 @@ export function tnba(design) {
   return wrap('tnba', c, `
 <header class="tn-nav" data-zone="nav">${c.crest('sm')}<nav><a>Regions</a><a>Programs</a><a>Teams</a><a>Alumni</a><a>Store</a><a>About</a></nav><span class="tn-sp"></span>${socials('tn-soc')}</header>
 <section class="tn-hero" data-zone="hero">
-  ${slideshow(c, [0, 6, 2])}
+  ${slideshow(c, c.sport.heroes.tnba)}
   <div class="tn-copy">
     ${heroName(c)}
     <p data-anim="rise">Year-round ${c.sportLower} programming for teams, athletes and coaches${c.year ? `, since ${c.year}` : ''}.</p>

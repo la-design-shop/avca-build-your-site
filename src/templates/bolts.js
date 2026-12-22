@@ -26,7 +26,7 @@ export function bolts(design) {
     <article class="ok-story"><div class="hz ok-story-ph"><div class="ph" style="${c.bg(i + 2)}"></div></div><div class="ok-story-body"><p class="ok-meta"><b>${tags[i]}</b><span>${['Feb 12', 'Feb 9', 'Feb 3', 'Jan 28', 'Jan 21', 'Jan 14'][i]}, ${year}</span></p><h4>${t}</h4></div></article>`);
   return wrap('bolts', c, `
 <section class="ok-hero" data-zone="hero">
-  ${slideshow(c, [0, 3, 6], 'ok-bg')}
+  ${slideshow(c, c.sport.heroes.bolts, 'ok-bg')}
   <header class="ok-head">
     <div class="ok-nav" data-zone="nav">${c.crest('sm')}<nav><a>Regions</a><a>Boys</a><a>Girls</a><a>Camps &amp; clinics</a><a>Our club</a><a>Events</a><a>Community</a></nav><span class="ok-sp"></span><a class="ok-join">Join ${c.short}</a><a class="ok-login">${ICON.arrow} Login</a><a class="ok-burger" aria-label="Menu">${ICON.menu}</a></div>
     <p class="ok-announce">Tryouts for next season open soon. Register to get the dates first.</p>

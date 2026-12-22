@@ -17,28 +17,33 @@ export const CAMERA = {
 const EMPTY_LEAD = { name: '', email: '', club: '', role: '', size: '', platform: '', websiteToday: '', timing: '', wantsDemo: true, website: '' };
 
 /** `sport` is set for the whole device (see admin.js), so it survives the reset between visitors. */
-export function createFlow(onChange = () => {}, sport = DEFAULT_DESIGN.sport) {
+export function createFlow(onChange = () => {}, sport = DEFAULT_DESIGN.sport, { leadForm = true } = {}) {
+  const steps = leadForm ? STEPS : STEPS.filter((s) => s !== 'lead');
   let i = 0;
   const fresh = () => normalizeDesign({ ...DEFAULT_DESIGN, sport });
   let design = fresh();
   let lead = { ...EMPTY_LEAD };
   const emit = () => onChange(api);
-  const canLeave = () => STEPS[i] !== 'name' || design.name.trim().length > 0;
+  const canLeave = () => steps[i] !== 'name' || design.name.trim().length > 0;
 
   const api = {
-    get step() { return STEPS[i]; },
+    get step() { return steps[i]; },
     get index() { return i; },
     get design() { return design; },
     get lead() { return lead; },
-    next() { if (i < STEPS.length - 1 && canLeave()) { i += 1; emit(); } },
+    next() { if (i < steps.length - 1 && canLeave()) { i += 1; emit(); } },
     back() { if (i > 0) { i -= 1; emit(); } },
-    go(step) { const k = STEPS.indexOf(step); if (k >= 0) { i = k; emit(); } },
+    go(step) { const k = steps.indexOf(step); if (k >= 0) { i = k; emit(); } },
     set(patch) { design = normalizeDesign({ ...design, ...patch }); emit(); },
     setLead(patch) { lead = { ...lead, ...patch }; },
     reset() { i = 0; design = fresh(); lead = { ...EMPTY_LEAD }; emit(); },
   };
   return api;
 }
+
+/** Kiosk behavior (fullscreen, reset when idle, self-reload) needs the kiosk link. A laptop on the plain link is a normal page. */
+export const isKiosk = (mode, search = '', hash = '') => mode === 'booth'
+  && (new URLSearchParams(search).get('mode') === 'booth' || hash === '#booth');
 
 export function getMode(search = '', width = 1920, hash = '') {
   // Phones always get the phone flow: the booth layout needs a big screen.

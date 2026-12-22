@@ -1,9 +1,11 @@
-# Build Your Club Site (AVCA 2026 booth)
+# Build Your Club Site
 
 The Design Shop's "create your own club site" customizer for the LeagueApps booth at the AVCA Convention.
 
 - Live: https://avca-build-your-site.vercel.app
-- Kiosk: https://avca-build-your-site.vercel.app/?mode=booth (phones always get the phone flow)
+- Settings: https://avca-build-your-site.vercel.app/settings (passcode)
+- Kiosk: https://avca-build-your-site.vercel.app/?mode=booth (phones always get the phone flow). Only this link goes
+  fullscreen and resets itself; on a laptop the plain link is a normal page.
 
 ## Deploying
 
@@ -47,12 +49,24 @@ The booth kiosk has little graphics memory, so the kiosk build keeps its footpri
 Check it:
 `select created_at, kind, step, message from public.client_errors where mode = 'booth' order by created_at desc limit 30;`
 
+## Settings page
+
+`/settings` edits one row, `public.app_settings` (`supabase/008_app_settings.sql`): sports offered and which shows first, sport
+picker, contact form, sheet copy, follow-up email, event name. Anyone can read the row; saving needs the passcode.
+
+- The app reads it before starting (`src/settings.js`), waits 1.5 s at most, then uses the device's last copy or the defaults.
+  A kiosk on its start screen checks every minute and reloads when something changed.
+- The hourly lead task reads the same row. Turning email on sets `email_since`, so people who signed up while it was off
+  are never emailed.
+- Forgotten passcode: put a new one-time setup code in the database (the SQL is in `008_app_settings.sql`), then open
+  `/settings#setup=<code>` and choose a new one.
+
 ## Sports and the admin panel
 
 - Everything that changes per sport (words, photos, sample clubs, crest art) is in `src/sports.js`.
-- Direct links: `?sport=hockey`, `?mode=booth&sport=hockey`. No sport in the link means the one last set on that device, or volleyball.
+- Which sport a screen shows: `?sport=hockey` in the link, then what an admin set on that device, then the settings page.
 - Admin panel: hold the LeagueApps logo on the kiosk's start screen for two seconds, or open any link with `?admin=1`.
-  It switches the sport for that device, or resets it. It holds no visitor data and has no password.
-- To add a sport: add an entry in `src/sports.js`, 13 photos in `upload/photos`, build and serve `dist`,
-  run `python3 tools/capture_attract.py http://localhost:8793 <sport>`, then build again and run the tests.
-- Hockey photos: Adobe Stock and Unsplash files from the LeagueApps Stock Library (`tools/crop_hockey.py`).
+  It sets the sport for that device, or resets it. It holds no visitor data and has no password.
+- To add a sport: add an entry in `src/sports.js`, allow it in the two checks on `app_settings`, add 13 photos in
+  `upload/photos`, build and serve `dist`, run `python3 tools/capture_attract.py http://localhost:8793 <sport>`, then build again.
+- Photos: Adobe Stock and Unsplash files from the LeagueApps Stock Library (`tools/crop_photos.py`, `tools/crop_hockey.py`).

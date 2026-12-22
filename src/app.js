@@ -1,4 +1,4 @@
-import { createFlow, getMode, CAMERA } from './flow.js';
+import { createFlow, getMode, isKiosk, CAMERA } from './flow.js';
 import { mountPreview } from './preview.js';
 import { showToast } from './toast.js';
 import { ROLES, SIZES, PLATFORMS, WEBSITES, TIMINGS } from './leads.js';
@@ -17,18 +17,24 @@ import { paletteSwatch, styleCard } from './swatch.js';
 import { preloadImages, revealWhenReady } from './boot.js';
 import { samplesFor, attractShots, shotSrc } from './samples.js';
 import { sportInfo } from './sports.js';
-import { getSport, phoneUrl, armAdmin, showAdmin } from './admin.js';
+import { getSport, sportIsFixed, phoneUrl, armAdmin, showAdmin } from './admin.js';
+import { settings, watchSettings } from './settings.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 const mode = getMode(location.search, window.innerWidth, location.hash);
-const sport = getSport(location.search);
+const kiosk = isKiosk(mode, location.search, location.hash);
+const conf = settings(); // loaded by main.js before this module runs
+const sport = getSport(location.search, undefined, conf.default_sport);
+const fixed = sportIsFixed(location.search);
+const chooseSport = conf.choose_sport && !fixed && conf.sports.length > 1;
 const SAMPLES = samplesFor(sport);
 app.classList.add(`mode-${mode}`);
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('no-motion');
 
 const BUILD = ['style', 'name', 'colors', 'crest'];
 const NEXT_LABEL = { style: 'Use this site', name: 'Next: colors', colors: 'Next: crest', crest: 'See my site' };
+const SEND_LABEL = conf.lead_form ? 'Send it to my phone' : 'Get my link';
 
 let device = mode === 'phone' ? 'phone' : 'desktop';
 let lastStep = null;
@@ -36,11 +42,12 @@ let stopReveal = () => {};
 let attractTimer = 0;
 
 const preview = mountPreview($('#preview'), { scroll: true });
-const flow = createFlow(update, sport);
+const flow = createFlow(update, sport, { leadForm: conf.lead_form });
 // Live-event visibility: uncaught errors and iPhone tab crashes are logged to Supabase (client_errors).
 startErrorReporting({ mode, getStep: () => flow.step });
-if (mode === 'booth') startVitals({ mode, getStep: () => flow.step });
+if (kiosk) startVitals({ mode, getStep: () => flow.step });
 
+const own = (n) => (/s$/i.test(n) ? `${n}'` : `${n}'s`); // Lancers' site, Cedar Ridge's site
 const slug = (n) => (n || '').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourclub';
 
 /* ---------------- panels ---------------- */
@@ -97,16 +104,19 @@ function stepHeader(step, title, sub) {
   return `<div class="step-no"><b aria-hidden="true">0${n}</b><span>Step ${n} of ${BUILD.length}</span></div><h2>${title}</h2><p class="sub">${sub}</p>`;
 }
 
+/** Step 1, when the settings let visitors choose: one tap switches the previews, words and photos. */
+const sportPicker = (d) => (chooseSport ? `<div class="sports" role="group" aria-label="Your sport">${conf.sports.map((id) => `<button type="button" data-sport="${id}" aria-pressed="${id === d.sport}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sportInfo(id).glyph}</svg>${sportInfo(id).label}</button>`).join('')}</div>` : '');
+
 function renderPanel(step) {
   const d = flow.design;
   const panel = $('#panel');
   let html = '';
   if (step === 'style') {
     html = stepHeader(step, 'Pick your starting site', 'Five real sites the Design Shop built for clubs like yours.')
-      + `<div class="styles">${STYLES.map((s) => styleCard(s, d, TEMPLATE_META[s])).join('')}</div>`;
+      + `${sportPicker(d)}<div class="styles">${STYLES.map((s) => styleCard(s, d, TEMPLATE_META[s])).join('')}</div>`;
   } else if (step === 'name') {
     html = stepHeader(step, 'Put your name on it', 'Watch it land on your homepage as you type.')
-      + `<label class="field"><span>Club name</span><input id="f-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="48" placeholder="${sportInfo(sport).placeholder}" value="${esc(d.name)}"></label>`
+      + `<label class="field"><span>Club name</span><input id="f-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="48" placeholder="${sportInfo(d.sport).placeholder}" value="${esc(d.name)}"></label>`
       + `<label class="field"><span>Your Est. line (optional)</span><input id="f-est" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="24" placeholder="Est. 2009" value="${esc(d.est)}"><small>A founding year or a short motto. It shows up in your hero.</small></label>`;
   } else if (step === 'colors') {
     html = stepHeader(step, 'Your club colors', 'Classic college pairs, or dial in your exact colors.')
@@ -179,7 +189,7 @@ function startAttract() {
       }, 800);
     }, 6000);
   }
-  const qr = mode === 'booth' ? hooks.qr(phoneUrl(sport)) : '';
+  const qr = kiosk ? hooks.qr(phoneUrl(fixed ? sport : null)) : '';
   const qrBox = $('#attract-qr');
   qrBox.hidden = !qr;
   if (qr) qrBox.innerHTML = `<div class="qr">${qr}</div><p>Point your camera here</p>`;
@@ -187,8 +197,9 @@ function startAttract() {
 
 // Start-screen copy from the canvas mockups: the booth hooks people walking past, the phone gets going.
 function setAttractCopy() {
-  const booth = mode === 'booth';
-  $('#attract-eyebrow').textContent = 'The Design Shop';
+  const booth = kiosk;
+  $('#attract-eyebrow').textContent = conf.event_name ? `The Design Shop at ${conf.event_name}` : 'The Design Shop';
+  $('#send').textContent = SEND_LABEL;
   $('#attract-title').textContent = booth ? "Your club's new website in 60 seconds." : "Build your club's website in 60 seconds.";
   $('#attract-lede').textContent = booth ? "Scan the code, pick a style, add your name and colors. It's yours to keep." : 'Pick a style, add your name and colors, and keep the link.';
   $('#start').textContent = booth ? 'Build it with us' : 'Start building';
@@ -202,7 +213,7 @@ function showReveal() {
   const box = $('#reveal');
   box.hidden = false;
   preview.clear();
-  $('#reveal-title').textContent = `This is ${d.name}'s new site.`;
+  $('#reveal-title').textContent = `This is ${own(d.name)} new site.`;
   const scroller = $('#reveal-scroll');
   const canvas = $('#reveal-canvas');
   const w = mode === 'phone' ? 390 : 1440;
@@ -274,7 +285,7 @@ function showLead() {
   const hp = '<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>';
   sheet.innerHTML = mode === 'booth'
     ? `<div class="sheet-card"><form id="lead-form" novalidate>
-      <h2>Where should we send ${esc(d.name)}'s site?</h2>
+      <h2>Where should we send ${esc(own(d.name))} site?</h2>
       <p class="sub">Scan to take the link home. A few taps help us follow up with the right next step.</p>
       ${contact}${['role', 'size', 'platform', 'websiteToday', 'timing'].map((k) => chipGroup(k, l)).join('')}${demoToggle(l)}${hp}
       <p class="err" id="lead-err" role="alert"></p>
@@ -282,7 +293,7 @@ function showLead() {
     </form></div>`
     : `<div class="sheet-card"><form id="lead-form" novalidate>
       <p class="step-tag">1 of 2</p>
-      <h2>Where should we send ${esc(d.name)}'s site?</h2>
+      <h2>Where should we send ${esc(own(d.name))} site?</h2>
       <p class="sub">Your link shows on the next screen, and our team follows up by email.</p>
       ${contact}${chipGroup('role', l)}${hp}
       <p class="err" id="lead-err" role="alert"></p>
@@ -368,7 +379,7 @@ const GUIDE = [
       ['Host', ['Managed WordPress hosting', 'WP Engine and Flywheel', 'Your own domain']],
       ['Register and measure', ['LeagueApps registration built in', 'Google Analytics 4', 'Google Tag Manager', 'Meta Pixel conversion tracking']],
     ].map(([h, items]) => `<div><h3>${h}</h3><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`,
-    next: 'Send it to my phone',
+    next: SEND_LABEL,
   },
 ];
 let guidePage = 0;
@@ -385,7 +396,7 @@ function showGuide(i = 0) {
   </div>`;
   $('#g-close').addEventListener('click', hideGuide);
   $('#g-back').addEventListener('click', () => (i === 0 ? hideGuide() : showGuide(i - 1)));
-  $('#g-next').addEventListener('click', () => { if (i < GUIDE.length - 1) showGuide(i + 1); else { hideGuide(); flow.next(); } });
+  $('#g-next').addEventListener('click', () => { if (i < GUIDE.length - 1) showGuide(i + 1); else { hideGuide(); finish(); } });
   $('#g-next').focus({ preventScroll: true });
 }
 function hideGuide() {
@@ -403,21 +414,40 @@ function showDone() {
   sheet.hidden = false;
   const queued = app.dataset.saved === 'queued';
   const qr = hooks.qr(url);
+  const links = `<div class="done-actions done-links"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener">Open my site</a><button type="button" class="btn ghost" id="copy">Copy link</button></div>`;
+  const status = !conf.lead_form ? '' : `<span class="status">${queued ? 'Saved on this device. It sends as soon as we have signal.' : 'Sent to the Design Shop team'}</span>`;
+  // An uploaded logo that never reached storage can't travel in the link, so say so before they share it.
+  const lostLogo = !conf.lead_form && d.crest === LOGO_CREST && d.logo.startsWith('data:') ? "<p class=\"err\">Your logo didn't upload, so the link shows a crest instead. Check your connection, go back and try again.</p>" : '';
   sheet.innerHTML = `<div class="sheet-card">
-    <span class="status">${queued ? 'Saved on this device. It sends as soon as we have signal.' : 'Sent to the Design Shop team'}</span>
+    ${status}
     <h2>It's yours.</h2>
     ${mode === 'booth'
-      ? `<p class="sub">Scan to open ${esc(d.name)}'s site on your phone.</p>${qr ? `<div class="done-qr">${qr}</div>` : ''}`
-      : `<p class="sub">Save the link and share it with your board.</p><div class="done-actions" style="margin-bottom:20px"><a class="btn go" href="${esc(url)}" style="display:inline-grid;place-items:center;text-decoration:none">Open my site</a><button type="button" class="btn ghost" id="copy">Copy link</button></div>`}
-    <p class="sub">Our Design Shop team will reach out to walk you through launching it.</p>
-    <div class="done-actions"><button type="button" class="btn ghost" id="again">${mode === 'booth' ? 'Build another' : 'Start over'}</button></div>
+      ? `<p class="sub">Scan to open ${esc(own(d.name))} site on your phone.</p>${qr ? `<div class="done-qr">${qr}</div>` : ''}${kiosk ? '' : links}`
+      : `<p class="sub">Save the link and share it with your board.</p>${links}`}
+    ${lostLogo}${conf.lead_form ? '<p class="sub">Our Design Shop team will reach out to walk you through launching it.</p>' : ''}
+    <div class="done-actions">${conf.lead_form ? '' : '<button type="button" class="btn ghost" id="done-back">Back to my site</button>'}<button type="button" class="btn ghost" id="again">${mode === 'booth' ? 'Build another' : 'Start over'}</button></div>
   </div>`;
+  const doneBack = $('#done-back');
+  if (doneBack) doneBack.addEventListener('click', () => flow.back());
   $('#again').addEventListener('click', () => flow.reset());
   const copy = $('#copy');
   if (copy) copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { copy.textContent = url; } });
 }
 
 function hideSheet() { const s = $('#sheet'); s.hidden = true; s.innerHTML = ''; }
+
+/** Leave the finished site: to the contact form, or straight to the link when the form is turned off. */
+async function finish() {
+  if (conf.lead_form) { flow.next(); return; }
+  const btn = $('#send');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'Making your link';
+  const ready = await hooks.prepareLogo(flow.design); // so the link shows their own logo
+  btn.disabled = false; btn.textContent = SEND_LABEL;
+  if (flow.step !== 'reveal') return; // they went back to change something
+  if (ready.logo !== flow.design.logo) flow.set({ logo: ready.logo });
+  flow.next();
+}
 
 /* ---------------- main update ---------------- */
 function update() {
@@ -449,7 +479,7 @@ $('#attract').addEventListener('click', () => { if (flow.step === 'attract') flo
 $('#next').addEventListener('click', () => flow.next());
 $('#back').addEventListener('click', () => flow.back());
 $('#edit').addEventListener('click', () => flow.go('style'));
-$('#send').addEventListener('click', () => flow.next());
+$('#send').addEventListener('click', finish);
 $('#guide-btn').addEventListener('click', () => showGuide(0));
 document.querySelectorAll('[data-device]').forEach((b) => b.addEventListener('click', () => {
   device = b.dataset.device;
@@ -461,6 +491,7 @@ document.querySelectorAll('[data-device]').forEach((x) => x.setAttribute('aria-p
 $('#panel').addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t) return;
+  if (t.dataset.sport) { flow.set({ sport: t.dataset.sport }); const top = $('#panel').scrollTop; renderPanel('style'); $('#panel').scrollTop = top; $(`#panel [data-sport="${t.dataset.sport}"]`).focus({ preventScroll: true }); return; }
   if (t.dataset.style) flow.set({ style: t.dataset.style });
   if (t.dataset.pal) { const p = PALETTES.find((x) => x.id === t.dataset.pal); flow.set({ primary: p.primary, secondary: p.secondary }); }
   if ('logoPick' in t.dataset) { $('#f-logo').click(); return; }
@@ -495,12 +526,12 @@ document.addEventListener('paste', (e) => {
 });
 $('#panel').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); flow.next(); } });
 
-hooks.idle(flow, mode);
+if (kiosk) { hooks.idle(flow, mode); watchSettings(flow); }
 // Admin panel: hold the logo on the kiosk's start screen for two seconds, or open any link with ?admin=1.
-const openAdmin = () => showAdmin($('#admin'), sport);
-if (mode === 'booth') armAdmin($('#attract .la-logo'), openAdmin);
+const openAdmin = () => showAdmin($('#admin'), fixed ? sport : null);
+if (kiosk) armAdmin($('#attract .la-logo'), openAdmin);
 if (new URLSearchParams(location.search).has('admin')) openAdmin();
-armFullscreen(document, mode);
+armFullscreen(document, kiosk ? 'booth' : 'phone');
 hooks.flush();
 update();
 // Fade in once the right copy, fonts and the first start-screen images are ready, so a slow machine never

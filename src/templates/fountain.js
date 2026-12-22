@@ -13,7 +13,7 @@ export function fountain(design) {
   <nav><span class="fc-side"><a>Programs</a><a>Teams</a><a>Tryouts</a><a>Camps</a></span>${c.crest('md')}<span class="fc-side"><a>Calendar</a><a>About</a><a>News</a><a>Contact</a></span></nav>
 </header>
 <section class="fc-hero" data-zone="hero">
-  ${slideshow(c, [1, 6, 4])}
+  ${slideshow(c, c.sport.heroes.fountain)}
   <div class="fc-copy">
     ${c.est ? `<p class="fc-est" data-anim="fade">${c.est}</p>` : ''}
     ${heroName(c)}

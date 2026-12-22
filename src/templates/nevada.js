@@ -17,7 +17,7 @@ export function nevada(design) {
   </div>
 </header>
 <section class="nv-hero" data-zone="hero">
-  ${slideshow(c, [0, 4, 6])}
+  ${slideshow(c, c.sport.heroes.nevada)}
   <div class="nv-hero-inner">
     ${c.est ? `<p class="nv-est" data-anim="fade">${c.est}</p>` : ''}
     ${heroName(c)}
