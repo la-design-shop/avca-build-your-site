@@ -49,6 +49,13 @@ The booth kiosk has little graphics memory, so the kiosk build keeps its footpri
 Check it:
 `select created_at, kind, step, message from public.client_errors where mode = 'booth' order by created_at desc limit 30;`
 
+## Share links
+
+Finished sites are shared as `https://la-clubsites.vercel.app/<club-name>-<4 characters>` (`src/links.js`, `supabase/009_short_links.sql`).
+The table is closed: the API can make a link or open one, never list them. If the database can't answer in 3 seconds the app
+hands out the long `view.html#d=...` link instead, which holds the whole design. Both kinds keep working.
+To move to a nicer domain, add it to the Vercel project and change `SHORT_HOST` in `src/config.js`; old links still open.
+
 ## Settings page
 
 `/settings` edits one row, `public.app_settings` (`supabase/008_app_settings.sql`): sports offered and which shows first, sport

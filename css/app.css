@@ -421,3 +421,5 @@ input { caret-color: var(--la-lime); }
 .attract-sports { max-width: 460px; cursor: default; }
 .attract-sports p { margin: 0 0 8px; font: 700 15px var(--la-font-heading); }
 .attract-sports .sports { margin: 0; }
+
+.done-url { margin: 0 0 14px; font: 700 18px/1.3 var(--la-font-heading); overflow-wrap: anywhere; user-select: all; }

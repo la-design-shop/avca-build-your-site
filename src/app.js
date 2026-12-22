@@ -415,29 +415,33 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#gui
 
 function showDone() {
   const d = flow.design;
-  const url = hooks.shareUrl(d);
   const sheet = $('#sheet');
   sheet.hidden = false;
   const queued = app.dataset.saved === 'queued';
-  const qr = hooks.qr(url);
-  const links = `<div class="done-actions done-links"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener">Open my site</a><button type="button" class="btn ghost" id="copy">Copy link</button></div>`;
+  const links = (label, url) => `<p class="done-url">${esc(label.replace(/^https?:\/\//, ''))}</p><div class="done-actions done-links"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener">Open my site</a><button type="button" class="btn ghost" id="copy">Copy link</button></div>`;
   const status = !conf.lead_form ? '' : `<span class="status">${queued ? 'Saved on this device. It sends as soon as we have signal.' : 'Sent to the Design Shop team'}</span>`;
   // An uploaded logo that never reached storage can't travel in the link, so say so before they share it.
   const lostLogo = !conf.lead_form && d.crest === LOGO_CREST && d.logo.startsWith('data:') ? "<p class=\"err\">Your logo didn't upload, so the link shows a crest instead. Check your connection, go back and try again.</p>" : '';
   sheet.innerHTML = `<div class="sheet-card">
     ${status}
     <h2>It's yours.</h2>
-    ${mode === 'booth'
-      ? `<p class="sub">Scan to open ${esc(own(d.name))} site on your phone.</p>${qr ? `<div class="done-qr">${qr}</div>` : ''}${kiosk ? '' : links}`
-      : `<p class="sub">Save the link and share it with your board.</p>${links}`}
+    <p class="sub">${mode === 'booth' ? `Scan to open ${esc(own(d.name))} site on your phone.` : 'Save the link and share it with your board.'}</p>
+    <div id="done-link"><p class="sub">Making your link</p></div>
     ${lostLogo}${conf.lead_form ? '<p class="sub">Our Design Shop team will reach out to walk you through launching it.</p>' : ''}
     <div class="done-actions">${conf.lead_form ? '' : '<button type="button" class="btn ghost" id="done-back">Back to my site</button>'}<button type="button" class="btn ghost" id="again">${mode === 'booth' ? 'Build another' : 'Start over'}</button></div>
   </div>`;
   const doneBack = $('#done-back');
   if (doneBack) doneBack.addEventListener('click', () => flow.back());
   $('#again').addEventListener('click', () => flow.reset());
-  const copy = $('#copy');
-  if (copy) copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { copy.textContent = url; } });
+  hooks.shareUrl(d).then((url) => {
+    const box = $('#done-link');
+    if (!box || flow.step !== 'done' || flow.design !== d) return; // they moved on while it was being made
+    const short = url.length < 90;
+    const qr = mode === 'booth' ? hooks.qr(url) : '';
+    box.innerHTML = `${qr ? `<div class="done-qr">${qr}</div>` : ''}${kiosk ? '' : links(short ? url : 'Your link is ready', url)}`;
+    const copy = $('#copy');
+    if (copy) copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('.done-url')); } });
+  });
 }
 
 function hideSheet() { const s = $('#sheet'); s.hidden = true; s.innerHTML = ''; }

@@ -5,3 +5,5 @@ export const SUPABASE_KEY = 'sb_publishable_FHJLX1yCZNDC1uaymHDQEQ_UXb_2VRt';
 // Uploaded logos are stored in the public avca bucket (supabase/003_logo_uploads.sql) so take-home links show them.
 export const LOGO_PUBLIC = true;
 export const ASSET_BASE = '.';
+// Finished sites are shared on this shorter address. It serves the same deployment.
+export const SHORT_HOST = 'https://la-clubsites.vercel.app';

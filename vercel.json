@@ -7,6 +7,10 @@
     {
       "source": "/settings",
       "destination": "/settings.html"
+    },
+    {
+      "source": "/:slug([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)",
+      "destination": "/view.html"
     }
   ],
   "headers": [

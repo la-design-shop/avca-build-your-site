@@ -5,6 +5,7 @@ import { connectSheet } from './sheet-transport.js';
 // Hosted test build: leads go to the Google Sheet through the viewer's connector.
 if (typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function') connectSheet(window.claude);
 import { shareUrl, qrSVG } from './view.js';
+import { makeShortLink } from './links.js';
 import { startIdleReset, startKioskHealth } from './kiosk.js';
 import { prepareLogo } from './logo.js';
 
@@ -13,7 +14,8 @@ export const hooks = {
   submit: submitLead,
   prepareLogo: (design) => prepareLogo(design),
   submitDetails,
-  shareUrl: (design) => shareUrl(design),
+  /** The link to hand out: short when the server answers, else the long one that always works. */
+  shareUrl: async (design) => (await makeShortLink(design)) || shareUrl(design),
   qr: (text) => qrSVG(text),
   idle: (flow, mode) => {
     if (mode !== 'booth') return () => {};
