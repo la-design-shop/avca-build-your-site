@@ -3,7 +3,7 @@
 The Design Shop's "create your own club site" customizer for the LeagueApps booth at the AVCA Convention.
 
 - Live: https://avca-build-your-site.vercel.app
-- Settings: https://avca-build-your-site.vercel.app/settings (passcode)
+- Settings: https://la-clubsites.vercel.app/settings (passcode)
 - Kiosk: https://avca-build-your-site.vercel.app/?mode=booth (phones always get the phone flow). Only this link goes
   fullscreen and resets itself; on a laptop the plain link is a normal page.
 

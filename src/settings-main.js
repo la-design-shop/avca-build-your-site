@@ -1,6 +1,7 @@
 import { SPORT_IDS, SPORT_INFO } from './sports.js';
 import { fetchSettings, setStaffDevice, normalizeSettings, signIn, setPasscode, saveSettings, fetchCounts } from './settings.js';
 import { sportUrl } from './admin.js';
+import { SHORT_HOST } from './config.js';
 import { withSource, campaignSlug } from './source.js';
 import { tally } from './counts.js';
 import { esc } from './escape.js';
@@ -65,7 +66,8 @@ function showGate(setup) {
 
 const toggle = (key, title, text) => `<label class="set-row"><span><b>${title}</b><small>${text}</small></span><input type="checkbox" role="switch" data-flag="${key}" ${draft[key] ? 'checked' : ''}></label>`;
 const glyph = (id) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPORT_INFO[id].glyph}</svg>`;
-const base = () => new URL('./', location.href).href;
+// Links to share always use the current address, even when settings is open on the old one. Local tests keep their own.
+const base = () => (location.hostname.endsWith('.vercel.app') ? `${SHORT_HOST}/` : new URL('./', location.href).href);
 const LINKS = () => {
   const at = sportUrl(draft.sports.includes(linkSport) ? linkSport : '', base());
   const kiosk = new URL(at); kiosk.searchParams.set('mode', 'booth');

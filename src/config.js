@@ -6,5 +6,5 @@ export const SUPABASE_KEY = 'sb_publishable_FHJLX1yCZNDC1uaymHDQEQ_UXb_2VRt';
 export const LOGO_PUBLIC = true;
 export const ASSET_BASE = '.';
 export const TALK_EMAIL = 'events@leagueapps.com'; // "Talk to us" on a finished site
-// Finished sites are shared on this shorter address. It serves the same deployment.
+// The address we share: the builder, settings and finished sites. The first one (avca-build-your-site) serves the same thing and keeps working.
 export const SHORT_HOST = 'https://la-clubsites.vercel.app';
