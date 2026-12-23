@@ -372,7 +372,7 @@ const GUIDE = [
     kicker: 'Custom development', title: "When a template isn't enough, we build it.",
     sub: 'Custom features that read live from LeagueApps, so your site keeps itself up to date. Built once in our own toolkit, tested across partner sites.',
     body: () => `<ul class="g-tiles">${[
-      ['Live rosters', 'Team rosters pulled straight from LeagueApps, always current.'],
+      ['Registration', 'Families find a LeagueApps program and sign up without leaving your site.'],
       ['Standings', 'Tables that update after every game, no copy and paste.'],
       ['Staff directory', 'Coach cards with photos and bios, one tap to open.'],
       ['Program finder', 'Families filter by age, season and location to find their fit.'],
