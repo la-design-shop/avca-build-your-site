@@ -21,9 +21,9 @@ async function call(name, args, fetcher, timeoutMs) {
 }
 
 /** The short link for a design, or null when it can't be made in time (use the long one then). */
-export async function makeShortLink(design, { fetcher = web, timeoutMs = 3000, host = SHORT_HOST } = {}) {
+export async function makeShortLink(design, { fetcher = web, timeoutMs = 3000, host = SHORT_HOST, source = '' } = {}) {
   try {
-    const slug = await call('make_link', { design: encodeDesign(design), club: design.name }, fetcher, timeoutMs);
+    const slug = await call('make_link', { design: encodeDesign(design), club: design.name, ...(source ? { link_source: source } : {}) }, fetcher, timeoutMs);
     return typeof slug === 'string' && SLUG.test(slug) ? `${host}/${slug}` : null;
   } catch { return null; }
 }

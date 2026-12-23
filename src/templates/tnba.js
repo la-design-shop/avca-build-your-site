@@ -4,12 +4,14 @@ import { ctx, wrap, heroName, ticker, slideshow, socials, REGIONS } from './comm
 export function tnba(design) {
   const c = ctx(design);
   const s = c.sport;
+  // Letters in the longest word of the name: the headlines scale to it, so one long word never runs off a phone.
+  const longest = Math.max(8, ...String(design.name || '').split(/\s+/).map((x) => x.length));
   const six = s.programs.slice(0, 3).concat(['Leagues', 'Teams', 'Tournaments']).slice(0, 6);
   const sinceYear = c.year || '2005';
   const posts = [['Champions', 'gold'], ['Schedule', 'red'], ['Tryouts', 'ink'], ['Teams', 'blue'], ['Events', 'red'], ['Committed', 'violet']];
   return wrap('tnba', c, `
 <header class="tn-nav" data-zone="nav">${c.crest('sm')}<nav><a>Regions</a><a>Programs</a><a>Teams</a><a>Alumni</a><a>Store</a><a>About</a></nav><span class="tn-sp"></span>${socials('tn-soc')}</header>
-<section class="tn-hero" data-zone="hero">
+<section class="tn-hero" data-zone="hero" style="--w:${longest}">
   ${slideshow(c, c.sport.heroes.tnba)}
   <div class="tn-copy">
     ${heroName(c)}
@@ -20,7 +22,7 @@ export function tnba(design) {
 <section class="tn-band">${ticker(`${c.sportLabel} Performance &nbsp;•&nbsp; Youth Development &nbsp;•&nbsp; `, 'tn-tick')}</section>
 <section class="tn-we" data-zone="programs">
   <span class="tn-ghost" aria-hidden="true">Locations</span>
-  <h2 data-anim="rise">We are ${c.name}.</h2>
+  <h2 data-anim="rise" style="--w:${longest + 1}">We are ${c.name}.</h2>
   <p class="tn-sans" data-anim="fade">${c.name} knows how much the right coaching matters to young ${c.sportLower} players. Every program is built around getting players better and keeping the game fun.</p>
   <div class="tn-sel" data-anim="fade"><span>Select a location to see available programs</span><i data-anim="draw"></i></div>
   <div class="tn-locs">${REGIONS.slice(0, 12).map((r, i) => `<div class="tn-loc${i === 2 ? ' hot' : ''}" data-anim="zoom"><div class="ph" style="${c.bg(i + 3)}"></div>${c.crestAlt(i % 3, 'xs')}<span>${r}</span></div>`).join('')}</div>

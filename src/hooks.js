@@ -6,6 +6,7 @@ import { connectSheet } from './sheet-transport.js';
 if (typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function') connectSheet(window.claude);
 import { shareUrl, qrSVG } from './view.js';
 import { makeShortLink } from './links.js';
+import { countBuilt } from './counts.js';
 import { startIdleReset, startKioskHealth } from './kiosk.js';
 import { prepareLogo } from './logo.js';
 
@@ -15,7 +16,8 @@ export const hooks = {
   prepareLogo: (design) => prepareLogo(design),
   submitDetails,
   /** The link to hand out: short when the server answers, else the long one that always works. */
-  shareUrl: async (design) => (await makeShortLink(design)) || shareUrl(design),
+  shareUrl: async (design, source) => (await makeShortLink(design, { source })) || shareUrl(design),
+  countBuilt,
   qr: (text) => qrSVG(text),
   idle: (flow, mode) => {
     if (mode !== 'booth') return () => {};

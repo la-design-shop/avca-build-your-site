@@ -19,12 +19,15 @@ import { samplesFor, attractShots, shotSrc } from './samples.js';
 import { sportInfo, SPORT_IDS } from './sports.js';
 import { getSport, sportIsFixed, phoneUrl, armAdmin, showAdmin } from './admin.js';
 import { settings, watchSettings, isStaffDevice } from './settings.js';
+import { readSource, asksForContact, withSource } from './source.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 const mode = getMode(location.search, window.innerWidth, location.hash);
 const kiosk = isKiosk(mode, location.search, location.hash);
-const conf = settings(); // loaded by main.js before this module runs
+// What this link is for (source.js) labels its leads and decides whether it asks for contact details.
+const source = readSource(location.search, { kiosk, eventName: settings().event_name });
+const conf = { ...settings(), lead_form: asksForContact(source.kind, settings().lead_form) }; // loaded by main.js before this module runs
 const sport = getSport(location.search, undefined, conf.default_sport);
 const fixed = sportIsFixed(location.search);
 // A sport link or a saved sport only preselects, except on a kiosk, where an admin's choice is final.
@@ -41,6 +44,7 @@ let device = mode === 'phone' ? 'phone' : 'desktop';
 let lastStep = null;
 let stopReveal = () => {};
 let attractTimer = 0;
+let counted = false; // each build counts once, however often they go back and change it
 
 const preview = mountPreview($('#preview'), { scroll: true });
 const flow = createFlow(update, sport, { leadForm: conf.lead_form });
@@ -195,7 +199,7 @@ function startAttract() {
       }, 800);
     }, 6000);
   }
-  const qr = kiosk ? hooks.qr(phoneUrl(fixed ? sport : null)) : '';
+  const qr = kiosk ? hooks.qr(withSource(phoneUrl(fixed ? sport : null), source)) : '';
   const qrBox = $('#attract-qr');
   qrBox.hidden = !qr;
   if (qr) qrBox.innerHTML = `<div class="qr">${qr}</div><p>Point your camera here</p>`;
@@ -283,6 +287,7 @@ function bindChips(form) {
 function showLead() {
   const d = flow.design;
   if (!flow.lead.clientId) flow.setLead({ clientId: (crypto.randomUUID && crypto.randomUUID()) || '' });
+  flow.setLead({ source: source.kind, campaign: source.campaign });
   const l = flow.lead;
   const sheet = $('#sheet');
   sheet.hidden = false;
@@ -418,7 +423,7 @@ function showDone() {
   const sheet = $('#sheet');
   sheet.hidden = false;
   const queued = app.dataset.saved === 'queued';
-  const links = (label, url) => `<p class="done-url">${esc(label.replace(/^https?:\/\//, ''))}</p><div class="done-actions done-links"><a class="btn go" href="${esc(url)}" target="_blank" rel="noopener">Open my site</a><button type="button" class="btn ghost" id="copy">Copy link</button></div>`;
+  const links = (label, url) => `<p class="done-url">${esc(label.replace(/^https?:\/\//, ''))}</p><div class="done-actions done-links"><a class="btn go" href="${esc(url.includes('#') ? url : `${url}?own=1`)}" target="_blank" rel="noopener">Open my site</a><button type="button" class="btn ghost" id="copy">Copy link</button></div>`;
   const status = !conf.lead_form ? '' : `<span class="status">${queued ? 'Saved on this device. It sends as soon as we have signal.' : 'Sent to the Design Shop team'}</span>`;
   // An uploaded logo that never reached storage can't travel in the link, so say so before they share it.
   const lostLogo = !conf.lead_form && d.crest === LOGO_CREST && d.logo.startsWith('data:') ? "<p class=\"err\">Your logo didn't upload, so the link shows a crest instead. Check your connection, go back and try again.</p>" : '';
@@ -433,7 +438,7 @@ function showDone() {
   const doneBack = $('#done-back');
   if (doneBack) doneBack.addEventListener('click', () => flow.back());
   $('#again').addEventListener('click', () => flow.reset());
-  hooks.shareUrl(d).then((url) => {
+  hooks.shareUrl(d, source.kind).then((url) => {
     const box = $('#done-link');
     if (!box || flow.step !== 'done' || flow.design !== d) return; // they moved on while it was being made
     const short = url.length < 90;
@@ -478,7 +483,8 @@ function update() {
     next.disabled = step === 'name' && !d.name.trim();
   }
   if (step !== 'reveal' && changed) hideGuide();
-  if (step === 'reveal' && changed) { hideSheet(); showReveal(); }
+  if (step === 'attract') counted = false;
+  if (step === 'reveal' && changed) { hideSheet(); showReveal(); if (!counted) { counted = true; hooks.countBuilt(source.kind, d.sport); } }
   if (step === 'lead' && changed) { if ($('#reveal').hidden) showReveal(); showLead(); }
   if (step === 'done' && changed) showDone();
   lastStep = step;

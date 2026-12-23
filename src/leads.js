@@ -92,6 +92,8 @@ export function buildRow(lead, design, mode, stage, ids = {}) {
     mode,
     stage,
     lead_ref: ids.ref || null,
+    source: lead.source || null, // which kind of link they came from (source.js)
+    campaign: lead.campaign || null,
     design: encodeDesign(design),
     logo: design.crest === LOGO_CREST && isLogoValue(design.logo) ? design.logo : null, // data URL, or the stored logo's id
     user_agent: (globalThis.navigator?.userAgent || '').slice(0, 400),

@@ -56,6 +56,19 @@ The table is closed: the API can make a link or open one, never list them. If th
 hands out the long `view.html#d=...` link instead, which holds the whole design. Both kinds keep working.
 To move to a nicer domain, add it to the Vercel project and change `SHORT_HOST` in `src/config.js`; old links still open.
 
+## Link types and numbers
+
+`?for=sales`, `?for=event` or `?for=marketing` (optional `&campaign=spring-email`) says what a link is for (`src/source.js`). Sales links
+never ask for contact details, event and marketing links always do, and a plain link follows the settings page. `?mode=booth` counts as an
+event. The type and campaign are saved on each lead; an event's leads carry the event name from settings.
+
+Counts (`supabase/010_link_types_and_counts.sql`, `src/counts.js`): sites built, short links opened and leads, shown on the settings page
+through `admin_counts(passcode)`. Anyone can add to the counters, nobody can read them without the passcode, and they hold no personal data.
+"Open my site" adds `?own=1` so the maker's own look isn't counted.
+
+"Talk to us" on a finished site emails `TALK_EMAIL` (`src/config.js`). The picture shown when a link is pasted somewhere is
+`assets/share/preview.jpg`, made by `tools/share_preview.py`.
+
 ## Settings page
 
 `/settings` edits one row, `public.app_settings` (`supabase/008_app_settings.sql`): sports offered and which shows first, sport

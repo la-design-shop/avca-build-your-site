@@ -10,4 +10,4 @@ export const paletteSwatch = (p, d) => `<button type="button" class="pal" data-p
  * One style choice. The thumbnail is a still capture of the template (assets/thumbs), not a live render:
  * five live desktop homepages at once crashed iPhone Safari's tab on the style step.
  */
-export const styleCard = (s, d, meta) => `<button type="button" class="style-card" data-style="${s}" aria-pressed="${d.style === s}"><div class="thumb"><img src="assets/thumbs/${sportInfo(d.sport).assetDir}${s}.webp?v=3" alt="" width="480" height="294" decoding="async"></div><div><b>${meta.label}</b><small>${meta.blurb}</small></div></button>`;
+export const styleCard = (s, d, meta) => `<button type="button" class="style-card" data-style="${s}" aria-pressed="${d.style === s}"><div class="thumb"><img src="assets/thumbs/${sportInfo(d.sport).assetDir}${s}.webp?v=4" alt="" width="480" height="294" decoding="async"></div><div><b>${meta.label}</b><small>${meta.blurb}</small></div></button>`;

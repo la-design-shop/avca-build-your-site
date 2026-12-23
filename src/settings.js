@@ -81,5 +81,7 @@ async function call(name, args, fetcher) {
   } catch { return 'offline'; }
 }
 export const signIn = (passcode, fetcher = web) => call('admin_sign_in', { passcode }, fetcher);
+/** Totals for the settings page, or null when they can't be read. */
+export const fetchCounts = async (passcode, fetcher = web) => { const r = await call('admin_counts', { passcode }, fetcher); return r && r.status === 'ok' ? r : null; };
 export const setPasscode = (code, passcode, fetcher = web) => call('admin_setup', { setup_code: code, new_passcode: passcode }, fetcher);
 export const saveSettings = (passcode, s, fetcher = web) => call('admin_save', { passcode, s: normalizeSettings(s) }, fetcher);

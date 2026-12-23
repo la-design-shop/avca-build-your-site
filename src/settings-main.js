@@ -1,6 +1,8 @@
 import { SPORT_IDS, SPORT_INFO } from './sports.js';
-import { fetchSettings, setStaffDevice, normalizeSettings, signIn, setPasscode, saveSettings } from './settings.js';
+import { fetchSettings, setStaffDevice, normalizeSettings, signIn, setPasscode, saveSettings, fetchCounts } from './settings.js';
 import { sportUrl } from './admin.js';
+import { withSource, campaignSlug } from './source.js';
+import { tally } from './counts.js';
 import { esc } from './escape.js';
 
 const root = document.getElementById('settings');
@@ -12,6 +14,10 @@ const tab = { get: () => { try { return sessionStorage.getItem(TAB_KEY) || ''; }
 let passcode = '';
 let saved = null;
 let draft = null;
+let counts = null; // null until they load, false when they can't be read
+let span = 'recent';
+let linkSport = ''; // the links below open in this sport; blank follows "shows first"
+let campaign = '';
 
 const SAYS = {
   wrong: "That passcode isn't right.",
@@ -29,6 +35,7 @@ function enter(pass, row) {
   passcode = pass; saved = row; draft = { ...row };
   tab.set(pass); setStaffDevice(true);
   showSettings();
+  loadCounts();
 }
 
 function showGate(setup) {
@@ -59,11 +66,32 @@ function showGate(setup) {
 const toggle = (key, title, text) => `<label class="set-row"><span><b>${title}</b><small>${text}</small></span><input type="checkbox" role="switch" data-flag="${key}" ${draft[key] ? 'checked' : ''}></label>`;
 const glyph = (id) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPORT_INFO[id].glyph}</svg>`;
 const base = () => new URL('./', location.href).href;
-const LINKS = () => [
-  ['Everyone', base()],
-  ...draft.sports.map((id) => [SPORT_INFO[id].label, sportUrl(id, base())]),
-  ['Event kiosk', `${base()}?mode=booth`],
-];
+const LINKS = () => {
+  const at = sportUrl(draft.sports.includes(linkSport) ? linkSport : '', base());
+  const kiosk = new URL(at); kiosk.searchParams.set('mode', 'booth');
+  return [
+    ['Sales', 'For sellers. Goes straight to the link, no contact form.', withSource(at, { kind: 'sales' })],
+    ['Event', "For visitors' own phones. Asks for contact details.", withSource(at, { kind: 'event' })],
+    ['Event kiosk', 'For the big touchscreen. Asks for contact details.', withSource(kiosk, { kind: 'event' })],
+    ['Marketing', 'For emails, ads and social. Asks for contact details.', withSource(at, { kind: 'marketing', campaign })],
+  ];
+};
+
+const KINDS = [['sales', 'Sales'], ['event', 'Event'], ['marketing', 'Marketing'], ['shared', 'From a shared site'], ['', 'Plain link']];
+const table = (head, rows) => `<table class="set-table"><thead><tr><th scope="col">${head}</th><th scope="col">Built</th><th scope="col">Opened</th><th scope="col">Leads</th></tr></thead><tbody>${rows.map(([name, r]) => `<tr><th scope="row">${name}</th><td>${r.built}</td><td>${r.opened}</td><td>${r.lead}</td></tr>`).join('')}</tbody></table>`;
+function countsHTML() {
+  if (counts === null) return '<p class="set-note">Loading</p>';
+  if (!counts) return '<p class="set-note">Couldn\'t load the numbers. Reload the page to try again.</p>';
+  const names = Object.fromEntries(KINDS);
+  const camps = counts.campaigns.filter((c) => Number(c[span]) > 0);
+  return `<div class="set-span" role="group" aria-label="Period">${[['recent', 'Last 30 days'], ['total', 'All time']].map(([id, label]) => `<button type="button" class="chip" data-span="${id}" aria-pressed="${span === id}">${label}</button>`).join('')}</div>
+    ${table('Link type', tally(counts.rows, 'source', span, KINDS.map(([id]) => id)).map((r) => [names[r.key], r]))}
+    ${table('Sport', tally(counts.rows, 'sport', span, SPORT_IDS).map((r) => [SPORT_INFO[r.key].label, r]))}
+    ${camps.length ? `<table class="set-table"><thead><tr><th scope="col">Campaign or event</th><th scope="col">Leads</th></tr></thead><tbody>${camps.map((c) => `<tr><th scope="row">${esc(c.name)}</th><td>${Number(c[span])}</td></tr>`).join('')}</tbody></table>` : ''}
+    <p class="set-note">Built and opened started counting on December 23, 2026. Opened counts short links, once per browser tab, and skips the "Open my site" button.</p>`;
+}
+const drawCounts = () => { const box = $('#counts'); if (box) box.innerHTML = countsHTML(); };
+async function loadCounts() { counts = null; drawCounts(); counts = (await fetchCounts(passcode)) || false; drawCounts(); }
 
 function showSettings() {
   root.innerHTML = `${HEAD}<nav class="set-nav"><a href="./">Back to the site builder</a><button type="button" id="signout">Sign out</button></nav><h1>Settings</h1><p class="set-sub">Changes apply to everyone the next time they open the site builder. Kiosks pick them up within a minute.</p>
@@ -73,7 +101,7 @@ function showSettings() {
     ${toggle('choose_sport', 'Let people pick their sport', 'Adds a sport picker to step 1. Off means everyone gets the sport that shows first.')}
   </section>
   <section><h2>Leads</h2>
-    ${toggle('lead_form', 'Ask for contact details', "Name and email before the link. Turn it off when the sales team is building sites for prospects.")}
+    ${toggle('lead_form', 'Ask for contact details on the plain link', 'Only for the address with no link type. Sales links never ask. Event and marketing links always do.')}
     ${toggle('sheet_sync', 'Copy leads to the Google Sheet', 'Runs every hour. While it is off, leads are still saved and get copied when you turn it back on.')}
     ${toggle('follow_up_email', 'Send the follow-up email', "Goes from Zay's Gmail with events@leagueapps.com copied, within about an hour. Only people who sign up after you turn it on get one.")}
     <p class="set-note" id="mail-note"></p>
@@ -81,7 +109,12 @@ function showSettings() {
   <section><h2>Event</h2>
     <label class="field"><span>Event name</span><input data-event maxlength="60" value="${esc(draft.event_name)}" placeholder="Leave blank when there's no event"><small>Shows on the start screen and in the first line of the follow-up email.</small></label>
   </section>
-  <section><h2>Links to share</h2><ul class="set-links"></ul></section>
+  <section><h2>Links to share</h2>
+    <p class="set-note">Use the one that fits. Each link labels its own leads and numbers.</p>
+    <div class="set-pick"><label class="field"><span>Opens in</span><select id="link-sport"></select></label>
+    <label class="field"><span>Campaign name (marketing)</span><input id="campaign" maxlength="40" autocomplete="off" placeholder="spring-email" value="${esc(campaign)}"></label></div>
+    <ul class="set-links"></ul></section>
+  <section><h2>Numbers</h2><div id="counts">${countsHTML()}</div></section>
   <div class="set-bar"><p class="set-status" role="status"></p><button type="button" class="btn ghost" id="undo">Undo</button><button type="button" class="btn go" id="save">Save changes</button></div>`;
   sync();
 }
@@ -97,9 +130,11 @@ function sync(status) {
   });
   root.querySelectorAll('[name=first]').forEach((i) => { i.checked = i.value === draft.default_sport; i.disabled = !draft.sports.includes(i.value); });
   const event = draft.event_name.trim();
-  $('#mail-note').textContent = !draft.lead_form ? 'With contact details off, there are no new leads to copy or email.'
-    : draft.follow_up_email ? `The email opens with: "${event ? `Thanks for stopping by the LeagueApps booth at ${event}.` : 'Thanks for building a site with the LeagueApps Design Shop.'}"` : '';
-  $('.set-links').innerHTML = LINKS().map(([name, url]) => `<li><b>${name}</b><span>${esc(url)}</span><button type="button" class="btn ghost" data-copy="${esc(url)}" aria-label="Copy the ${name} link">Copy</button></li>`).join('');
+  $('#mail-note').textContent = draft.follow_up_email ? `The email opens with: "${event ? `Thanks for stopping by the LeagueApps booth at ${event}.` : 'Thanks for building a site with the LeagueApps Design Shop.'}"` : '';
+  $('.set-links').innerHTML = LINKS().map(([name, what, url]) => `<li><b>${name}</b><small>${what}</small><span>${esc(url)}</span><button type="button" class="btn ghost" data-copy="${esc(url)}" aria-label="Copy the ${name} link">Copy</button></li>`).join('');
+  const pick = $('#link-sport');
+  pick.innerHTML = `<option value="">The sport that shows first</option>${draft.sports.map((id) => `<option value="${id}">${SPORT_INFO[id].label}</option>`).join('')}`;
+  pick.value = draft.sports.includes(linkSport) ? linkSport : '';
   $('#save').disabled = !dirty(); $('#undo').hidden = !dirty();
   $('.set-status').textContent = status || (dirty() ? 'Not saved yet' : 'Everything is saved');
 }
@@ -107,7 +142,9 @@ function sync(status) {
 root.addEventListener('input', (e) => {
   const t = e.target;
   if (!draft) return;
-  if (t.dataset.flag) draft[t.dataset.flag] = t.checked;
+  if (t.id === 'link-sport') linkSport = t.value;
+  else if (t.id === 'campaign') campaign = campaignSlug(t.value);
+  else if (t.dataset.flag) draft[t.dataset.flag] = t.checked;
   else if (t.dataset.offer) {
     draft.sports = SPORT_IDS.filter((id) => (id === t.dataset.offer ? t.checked : draft.sports.includes(id)));
     if (!draft.sports.includes(draft.default_sport)) [draft.default_sport] = draft.sports;
@@ -121,6 +158,8 @@ root.addEventListener('click', async (e) => {
   if (copy) {
     try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1500); } catch { getSelection().selectAllChildren(copy.previousElementSibling); }
   }
+  const per = e.target.closest('[data-span]');
+  if (per) { span = per.dataset.span; drawCounts(); $(`[data-span="${span}"]`).focus(); return; }
   if (e.target.id === 'signout') { tab.set(''); setStaffDevice(false); draft = null; saved = null; passcode = ''; showGate(false); return; }
   if (e.target.id === 'undo') { draft = { ...saved }; showSettings(); }
   if (e.target.id === 'save') {
